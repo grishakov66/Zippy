@@ -1111,6 +1111,7 @@ function render(){
 
  html=`
  <form id="editForm">
+  <div class="profile-head">${avatar(me(),"big")}<button type="button" class="iconbtn" data-action="photo" style="font-size:15px;color:var(--accent);margin-top:12px">Изменить аватарку</button></div>
 
   <div class="field">
    <label>Имя</label>
@@ -1126,10 +1127,9 @@ function render(){
    maxlength="250">${esc(me().bio)}</textarea>
   </div>
 
-  <button class="primary wide">
-   Сохранить
-  </button>
-
+  <div class="field"><label>Username</label><input name="username" maxlength="32" autocomplete="off" placeholder="@username" value="${esc(me().username||"")}"></div>
+  <div class="field"><label>День рождения</label><input type="date" name="birthday" max="${new Date().toISOString().slice(0,10)}" value="${esc(me().birthday||"")}"><div class="sub">Необязательно. Пока хранится только на этом устройстве.</div></div>
+  <button class="primary wide">Сохранить</button>
  </form>`;
 
  break;
@@ -1928,15 +1928,21 @@ document.addEventListener("submit",async e=>{
 
   const newName=String(form.get("name")||"").trim()||me().name;
   const newBio=String(form.get("bio")||"");
+  const username=String(form.get("username")||"").trim().replace(/^@/,"").toLowerCase();
+  if(username&&!/^[a-z0-9_]{5,32}$/.test(username)){alert("Username: 5–32 латинских букв, цифр или знаков подчёркивания");return;}
+  const birthday=String(form.get("birthday")||"");
+  if(birthday&&birthday>new Date().toISOString().slice(0,10)){alert("Проверь дату рождения");return;}
   if(!isOwner()){
-  const result=await window.ZippySupabase.from("zippy_profiles").update({display_name:newName,bio:newBio}).eq("id",window.ZippyServerUser.id);
+  const result=await window.ZippySupabase.from("zippy_profiles").update({display_name:newName,bio:newBio,username:username||null}).eq("id",window.ZippyServerUser.id);
   if(result.error){alert("Не удалось сохранить профиль");return;}
   }
   me().name=
    String(form.get("name")||"").trim()
    ||me().name;
 
-  me().bio=String(form.get("bio")||"");
+  me().bio=newBio;
+  me().username=username;
+  me().birthday=birthday;
 
   save();
 
@@ -20091,7 +20097,7 @@ async function openAccount(){
  const previous=d;
  d={...d};
  d.active=allowed && previous.active==="owner"?"owner":"personal";
- d.profiles={personal:{...(d.profiles?.personal||{}),name:profileResult.data.display_name,phone:user.phone||"",bio:profileResult.data.bio||"",avatar:profileResult.data.avatar_url||"",premium:!!roleResult.data.premium}};
+ d.profiles={personal:{...(d.profiles?.personal||{}),name:profileResult.data.display_name,username:profileResult.data.username||"",phone:user.phone||"",bio:profileResult.data.bio||"",avatar:profileResult.data.avatar_url||"",premium:!!roleResult.data.premium}};
  d.chats={personal:d.chats?.personal||[]};d.contacts={personal:d.contacts?.personal||[]};
  if(allowed){
  d.profiles.owner={name:"Владелец Zippy",bio:"Владелец Zippy",avatar:"",posts:[],archive:[],...previous.profiles?.owner,phone:"+7 150 121-67-80",premium:true};
