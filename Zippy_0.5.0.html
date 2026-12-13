@@ -1839,7 +1839,7 @@ document.addEventListener("click",e=>{
  ?.dataset.action;
 
  if(!action)return;
- if(action==="serverLogout"){window.ZippySupabase.auth.signOut().then(r=>{if(r.error)alert("Не удалось выйти");else location.reload();});return;} 
+ if(action==="serverLogout"){window.ZippySupabase.auth.signOut({scope:"local"}).then(r=>{if(r.error)alert("Не удалось выйти");else location.reload();});return;} 
 
  if(action==="back"){
 
@@ -20549,6 +20549,7 @@ phone.placeholder="Номер телефона";
 phone.setAttribute("aria-label","Номер телефона");
 
 phone.value="";
+password.autocomplete="current-password";
 status.textContent="";
 
 submit.disabled=false;
@@ -20631,9 +20632,12 @@ form.addEventListener("submit",async e=>{
 
  status.textContent="";
 
- let number=phone.value
-  .trim()
-  .replace(/[\s()-]/g,"");
+ const visibleNumber=$("z44-number");
+ const countryPrefix=$("z44-prefix")?.textContent.trim()||"";
+ let raw=visibleNumber?visibleNumber.value.trim():phone.value.trim();
+ let digits=raw.replace(/\D/g,"");
+ if(countryPrefix==="+7"&&digits.length===11&&/^[78]/.test(digits))digits=digits.slice(1);
+ let number=visibleNumber?(raw.startsWith("+")?raw.replace(/[^+\d]/g,""):countryPrefix+digits):raw.replace(/[\s()-]/g,"");
 
  if(/^8\d{10}$/.test(number)){
   number="+7"+number.slice(1);
@@ -20747,7 +20751,7 @@ form.addEventListener("submit",async e=>{
    /invalid login credentials/i.test(message)
   ){
 
-   error("Неверный номер телефона или пароль.");
+   error("Не удалось войти. Проверь код страны, номер телефона и пароль. Username для входа пока не используется.");
 
   }else if(
    /already registered|already exists/i.test(message)
@@ -20964,6 +20968,7 @@ original.required=false;
 original.type="hidden";
 
 const number=$("z44-number");
+number.autocomplete="username";
 const prefix=$("z44-prefix");
 
 function detectCountry(){
