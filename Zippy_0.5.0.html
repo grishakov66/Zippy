@@ -818,7 +818,8 @@ function nav(){
  </button>`
  ).join("");
 
- bottom.hidden=page==="chatview";
+ bottom.hidden=!!page;
+ app.dataset.nested=page?"1":"0";
 }
 
 function empty(icon,title,desc){
@@ -866,6 +867,7 @@ function render(){
  const changed=route!==lastRoute;
 
  lastRoute=route;
+ if(changed)main.scrollTop=0;
 
  app.className=data.theme;
 
@@ -1111,7 +1113,7 @@ function render(){
 
  html=`
  <form id="editForm">
-  <div class="profile-head">${avatar(me(),"big")}<button type="button" class="iconbtn" data-action="photo" style="font-size:15px;color:var(--accent);margin-top:12px">Изменить аватарку</button></div>
+  <div class="profile-head">${avatar(me(),"big")}<button type="button" class="zippy-avatar-edit" data-action="photo">Изменить аватарку</button></div>
 
   <div class="field">
    <label>Имя</label>
@@ -21095,3 +21097,5 @@ update();
 
 <style id="zippy-motion-250">button{transition:transform 250ms ease-out} @media(prefers-reduced-motion:reduce){button{transition:none!important}}</style>
 <script>(()=>{const reduced=matchMedia('(prefers-reduced-motion: reduce)');let last=0;document.addEventListener('click',e=>{const b=e.target.closest('button,[data-tab],[data-action]');if(!b||reduced.matches)return;const action=b.dataset.action||'';if(/send|submit|delete|call/i.test(action)||b.type==='submit'||b.closest('form'))return;if(!b.matches('[data-tab],[data-action]')&&!b.closest('#contactList'))return;const now=performance.now();if(now-last<250)return;last=now;requestAnimationFrame(()=>{const panel=document.querySelector('#z50:not([hidden])')||document.getElementById('main');if(panel&&panel.animate)panel.animate([{opacity:.75,transform:'translateX(5px)'},{opacity:1,transform:'translateX(0)'}],{duration:250,easing:'ease-out'});});},true);})();</script>
+
+<style id="zippy-nested-fix">html #app #bottom[hidden],html #app[data-nested="1"] #bottom,html:has(#zaStudio:not([hidden])) #bottom,html:has(#photoViewer:not([hidden])) #bottom,html:has(#z50:not([hidden])) #bottom,html:has(#z03-panel:not([hidden])) #bottom{display:none!important;visibility:hidden!important}html:has(#app[data-nested="1"]) #z314-lens,html:has(#bottom[hidden]) #z314-lens,html:has(#zaStudio:not([hidden])) #z314-lens,html:has(#photoViewer:not([hidden])) #z314-lens,html:has(#z50:not([hidden])) #z314-lens,html:has(#z03-panel:not([hidden])) #z314-lens{display:none!important;visibility:hidden!important}html #app #editForm .zippy-avatar-edit{background:transparent!important;border:0!important;box-shadow:none!important;backdrop-filter:none!important;color:var(--accent)!important;font-size:15px;padding:12px 8px;margin:0;border-radius:0!important}#editForm .profile-head{padding-top:24px;overflow:visible}#editForm .avatar{flex-shrink:0}#app[data-nested="1"] #main{padding-bottom:24px} </style>
