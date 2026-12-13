@@ -3332,87 +3332,22 @@ function userList(users){
 
 }
 
-function renderUsers(filter="all"){
-
- let users=dev.users;
-
- let title="Пользователи";
-
- if(filter==="premium"){
-
-  title="Zippy Premium";
-
-  users=users.filter(u=>u.premium);
-
- }
-
- if(filter==="admins"){
-
-  title="Администраторы";
-
-  users=users.filter(u=>u.admin);
-
- }
-
- if(filter==="verification"){
-
-  title="Верификация";
-
-  users=users.filter(u=>u.verified);
-
- }
-
- if(filter==="restrictions"){
-
-  title="Ограничения";
-
-  users=users.filter(
-   u=>u.blocked||u.muted
-  );
-
- }
-
- setContent(title,`
-
- <input
- class="z03-input"
- id="z03-user-search"
- placeholder="${esc(t("Поиск пользователей…"))}">
-
- ${button(
-  "Создать тестового пользователя",
-  "create-user"
- )}
-
- <div class="z03-card"
- id="z03-user-list">
-
-  ${userList(users)}
-
- </div>
-
- `);
-
- $("z03-user-search").oninput=e=>{
-
-  const query=e.target.value.toLowerCase();
-
-  $("z03-user-list").innerHTML=userList(
-
-   users.filter(user=>
-
-    user.name.toLowerCase().includes(query)
-
-    ||user.id.toLowerCase().includes(query)
-
-   )
-
-  );
-
- };
-
+let serverUsers=[];let usersRequest=0;
+async function renderUsers(filter="all"){
+ const request=++usersRequest;
+ const title=({premium:"Zippy Premium",admins:"Администраторы",verification:"Верификация",restrictions:"Ограничения"})[filter]||"Пользователи";
+ setContent(title,`<input class="z03-input" id="z03-user-search" placeholder="Поиск пользователей…"><div class="z03-card" id="z03-user-list">Загрузка пользователей…</div>`);
+ const list=$("z03-user-list"),search=$("z03-user-search");
+ try{
+ const client=window.ZippySupabase;
+ const [p,r]=await Promise.all([client.from("zippy_profiles").select("id,display_name,username,created_at"),client.from("zippy_roles").select("user_id,role,premium,verified,blocked")]);
+ if(request!==usersRequest||!list.isConnected)return;
+ if(p.error||r.error)throw p.error||r.error;
+ serverUsers=p.data.map(p=>{const role=r.data.find(r=>r.user_id===p.id)||{};return {id:p.id,name:p.display_name,username:p.username,createdAt:p.created_at,...role}});
+ const draw=()=>{const q=search.value.toLowerCase();const users=serverUsers.filter(u=>(filter==="all"||filter==="premium"&&u.premium||filter==="admins"&&["admin","owner"].includes(u.role)||filter==="verification"&&u.verified||filter==="restrictions"&&u.blocked)&&[u.name,u.username,u.id].some(v=>String(v||"").toLowerCase().includes(q)));list.innerHTML=users.length?users.map(u=>`<button class="z03-row" data-z03-action="real-user:${esc(u.id)}"><span class="z03-row-icon">${esc((u.name||"Z")[0])}</span><span class="z03-label"><b>${esc(u.name)}</b><small>${esc(u.username?"@"+u.username:"Зарегистрированный пользователь")}</small></span><span class="z03-arrow">›</span></button>`).join(""):note("Нет пользователей");};search.oninput=draw;draw();
+ }catch(e){if(list.isConnected)list.textContent="Не удалось загрузить пользователей. Открой раздел повторно.";}
 }
-
+function renderRealUser(id){const u=serverUsers.find(x=>x.id===id);if(!u)return;setContent("Пользователь",`<div class="z03-card"><div class="z03-note">${esc(u.name)}<br>${esc(u.username?"@"+u.username:"")}<br>Роль: ${esc(u.role||"user")}<br>Premium: ${u.premium?"Да":"Нет"}<br>Верификация: ${u.verified?"Да":"Нет"}<br>Статус: ${u.blocked?"Заблокирован":"Активен"}</div></div>`);}
 function createUser(){
 
  const name=prompt(t("Имя"));
@@ -4218,6 +4153,7 @@ panel.addEventListener("click",event=>{
 
  }
 
+ if(action.startsWith("real-user:")){renderRealUser(action.slice(10));return;}
  if(action.startsWith("user:")){
 
   selectedUser=action.slice(5);
@@ -5096,7 +5032,7 @@ const descriptions={
 
  users:[
 
- "Здесь можно искать пользователей, открывать их профили, изменять имена, выдавать Premium и галочки, назначать администраторов и управлять ограничениями. Пока изменения применяются только к тестовым пользователям.",
+ "Здесь отображаются реальные зарегистрированные пользователи Zippy. Управление аккаунтами подключается отдельно.",
 
  "Search users, open profiles, change names, grant Premium and verification, assign administrators and manage restrictions. Changes currently apply only to test users.",
 
