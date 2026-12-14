@@ -941,7 +941,7 @@ function render(){
  html=`
  <input class="search"
  id="contactSearch"
- placeholder="Поиск контактов…">
+ placeholder="Поиск сохранённых контактов…">
 
  <div class="card">
  ${row("plus","Добавить контакт","newContact")}
@@ -1286,31 +1286,10 @@ function render(){
  /* НОВЫЙ КОНТАКТ */
 
  case "newContact":
-
- head("Новый контакт",true);
-
- html=`
- <form id="newContactForm">
-
-  <div class="field">
-   <label>Имя</label>
-   <input name="name"
-   maxlength="60" required>
-  </div>
-
-  <div class="field">
-   <label>Номер телефона</label>
-   <input name="phone" type="tel">
-  </div>
-
-  <button class="primary wide">
-   Добавить контакт
-  </button>
-
- </form>`;
-
+ head("Найти пользователя",true);
+ html=`<form id="zippy-find-real"><div class="field"><label>Username</label><input name="username" placeholder="@username" required maxlength="40"></div><button class="primary wide">Найти</button></form><div id="zippy-find-result"></div>`;
+ queueMicrotask(()=>{const form=document.getElementById("zippy-find-real");if(!form)return;form.onsubmit=async e=>{e.preventDefault();const result=document.getElementById("zippy-find-result"),c=window.ZippySupabase,u=window.ZippyServerUser;const q=form.elements.username.value.trim().replace(/^@/,"").toLowerCase();result.textContent="Поиск…";if(!/^[a-z0-9_]{5,32}$/.test(q)){result.textContent=/^[+0-9 ()-]+$/.test(q)?"Поиск по телефону пока недоступен. Используйте Username.":"Пользователь не найден";return}const {data,error}=await c.from("zippy_profiles").select("id,display_name,username").eq("username",q).neq("id",u.id).maybeSingle();if(!result.isConnected)return;result.replaceChildren();if(error||!data){result.textContent=error?"Ошибка поиска":"Пользователь не найден";return}const btn=document.createElement("button");btn.className="cell";btn.textContent=data.display_name+" · @"+data.username+" — Добавить";btn.onclick=()=>{if(!contacts().some(x=>x.serverId===data.id)){contacts().push({serverId:data.id,name:data.display_name,username:data.username,phone:""});save()}back()};result.append(btn)}});
  break;
-
  /* О ПРИЛОЖЕНИИ */
 
  case "about":
@@ -1489,7 +1468,7 @@ function renderContacts(query=""){
 
  if(!target)return;
 
- const list=contacts().filter(c=>
+ const list=contacts().filter(c=>c.serverId).filter(c=>
   String(c.name||"")
   .toLowerCase()
   .includes(query.toLowerCase())
@@ -1512,7 +1491,7 @@ function renderContacts(query=""){
    <b>${esc(c.name)}</b>
 
    <div class="sub">
-    ${esc(c.phone)}
+    ${esc(c.username?"@"+c.username:"")}
    </div>
 
   </span>
