@@ -3183,15 +3183,11 @@ function renderLanguage(){
 
 function renderDeveloper(){
 
- const count=dev.users.length;
+ const count=serverStats?.total??'—';
 
- const premium=dev.users.filter(
-  u=>u.premium
- ).length;
+ const premium=serverStats?.premium??'—';
 
- const blocked=dev.users.filter(
-  u=>u.blocked
- ).length;
+ const blocked=serverStats?.blocked??'—';
 
  setContent("Центр разработчика",`
 
@@ -3204,14 +3200,14 @@ function renderDeveloper(){
   <p>Owner · Premium</p>
 
   <span class="z03-status">
-   ${esc(t("Локальный режим"))}
+   ${serverStats?"Supabase подключён":"Проверка подключения…"}
   </span>
 
  </div>
 
  <div class="z03-grid">
 
-  ${stat(count,"Тестовые пользователи")}
+  ${stat(count,"Пользователи")}
 
   ${stat("—","Онлайн")}
 
@@ -3221,7 +3217,7 @@ function renderDeveloper(){
 
  </div>
 
- ${note("Сервер не подключён")}
+ <div id="zippy-server-status">${serverStats?"Данные Supabase":"Загрузка статистики…"}</div>
 
  <div class="z03-card">
 
@@ -3274,7 +3270,7 @@ function renderDeveloper(){
  </div>
 
  `);
-
+ refreshDeveloper();
 }
 
 /* =========================================
@@ -3347,7 +3343,7 @@ async function renderUsers(filter="all"){
  const draw=()=>{const q=search.value.toLowerCase();const users=serverUsers.filter(u=>(filter==="all"||filter==="premium"&&u.premium||filter==="admins"&&["admin","owner"].includes(u.role)||filter==="verification"&&u.verified||filter==="restrictions"&&u.blocked)&&[u.name,u.username,u.id].some(v=>String(v||"").toLowerCase().includes(q)));list.innerHTML=users.length?users.map(u=>`<button class="z03-row" data-z03-action="real-user:${esc(u.id)}"><span class="z03-row-icon">${esc((u.name||"Z")[0])}</span><span class="z03-label"><b>${esc(u.name)}</b><small>${esc(u.username?"@"+u.username:"Зарегистрированный пользователь")}</small></span><span class="z03-arrow">›</span></button>`).join(""):note("Нет пользователей");};search.oninput=draw;draw();
  }catch(e){if(list.isConnected)list.textContent="Не удалось загрузить пользователей. Открой раздел повторно.";}
 }
-function renderRealUser(id){const u=serverUsers.find(x=>x.id===id);if(!u)return;setContent("Пользователь",`<div class="z03-card"><div class="z03-note">${esc(u.name)}<br>${esc(u.username?"@"+u.username:"")}<br>Роль: ${esc(u.role||"user")}<br>Premium: ${u.premium?"Да":"Нет"}<br>Верификация: ${u.verified?"Да":"Нет"}<br>Статус: ${u.blocked?"Заблокирован":"Активен"}</div></div>`);}
+function renderRealUser(id){const u=serverUsers.find(x=>x.id===id);if(!u)return;setContent("Пользователь",`<div class="z03-card"><div class="z03-note">${esc(u.name)}<br>${esc(u.username?"@"+u.username:"")}<br>Роль: ${esc(u.role||"user")}<br>Premium: ${u.premium?"Да":"Нет"}<br>Верификация: ${u.verified?"Да":"Нет"}<br>Статус: ${u.blocked?"Заблокирован":"Активен"}</div></div>${u.role==="owner"?"":`<div class="z03-card">${item("♛",u.premium?"Отозвать Premium":"Выдать Premium","real-toggle:premium")}${item("✓",u.verified?"Убрать галочку":"Выдать галочку","real-toggle:verified")}${item("⚙",u.role==="admin"?"Снять администратора":"Назначить администратором","real-toggle:role")}${item("⊘",u.blocked?"Разблокировать":"Заблокировать","real-toggle:blocked")}</div>`}`);}
 function createUser(){
 
  const name=prompt(t("Имя"));
@@ -3510,58 +3506,16 @@ function renderUser(){
    10. СТАТИСТИКА
 ========================================= */
 
-function renderOverview(){
-
- const now=Date.now();
-
- const day=86400000;
-
- const newToday=dev.users.filter(
-  u=>now-u.createdAt<day
- ).length;
-
- const newWeek=dev.users.filter(
-  u=>now-u.createdAt<day*7
- ).length;
-
- const newMonth=dev.users.filter(
-  u=>now-u.createdAt<day*30
- ).length;
-
- setContent("Статистика",`
-
- ${note("Локальный режим")}
-
- <div class="z03-grid">
-
-  ${stat(dev.users.length,"Тестовые пользователи")}
-
-  ${stat("—","Онлайн")}
-
-  ${stat(newToday,"24 h")}
-
-  ${stat(newWeek,"7 d")}
-
-  ${stat(newMonth,"30 d")}
-
-  ${stat(dev.users.filter(u=>u.premium).length,"Premium")}
-
-  ${stat(dev.users.filter(u=>u.admin).length,"Администраторы")}
-
-  ${stat(dev.users.filter(u=>u.blocked).length,"Заблокированные")}
-
-  ${stat(dev.reports.length,"Жалобы")}
-
-  ${stat(dev.announcements.length,"Рассылки")}
-
- </div>
-
- ${note("Сервер не подключён")}
-
- `);
-
+function renderOverview(){setContent("Статистика",'<div id="zippy-overview">Загрузка статистики…</div>');refreshDeveloper();}
+let serverStats=null;
+async function refreshDeveloper(){
+ const status=document.getElementById("zippy-server-status"), overview=document.getElementById("zippy-overview");
+ try{const c=window.ZippySupabase;const [p,r]=await Promise.all([c.from("zippy_profiles").select("created_at"),c.from("zippy_roles").select("role,premium,blocked")]);if(p.error||r.error)throw p.error||r.error;
+ serverStats={total:p.data.length,premium:r.data.filter(x=>x.premium).length,blocked:r.data.filter(x=>x.blocked).length,admins:r.data.filter(x=>x.role==="admin").length};
+ if(status?.isConnected){const grid=panel.querySelector(".z03-grid");if(grid)grid.innerHTML=stat(serverStats.total,"Пользователи")+stat("—","Онлайн")+stat(serverStats.premium,"Premium")+stat(serverStats.blocked,"Заблокированные");const badge=panel.querySelector(".z03-hero .z03-status");if(badge)badge.textContent="Supabase подключён";status.textContent="Данные Supabase · Онлайн пока не измеряется";}
+ if(overview?.isConnected){const recent=d=>p.data.filter(x=>Date.now()-Date.parse(x.created_at)<d*86400000).length;overview.innerHTML='<div class="z03-grid">'+stat(serverStats.total,"Пользователи")+stat(recent(1),"24 h")+stat(recent(7),"7 d")+stat(recent(30),"30 d")+stat(serverStats.premium,"Premium")+stat(serverStats.admins,"Администраторы")+stat(serverStats.blocked,"Заблокированные")+'</div>';}
+ }catch(e){if(status?.isConnected)status.textContent="Ошибка подключения к Supabase";if(overview?.isConnected)overview.textContent="Не удалось загрузить статистику";}
 }
-
 /* =========================================
    11. СЕССИИ И АКТИВНОСТЬ
 ========================================= */
@@ -3786,42 +3740,7 @@ function renderReleases(){
    15. СЕРВЕР
 ========================================= */
 
-function renderServer(){
-
- setContent("Сервер",`
-
- <div class="z03-card">
-
-  <div class="z03-record">
-
-   <b>${esc(t("Сервер не подключён"))}</b>
-
-   <p>Supabase: —</p>
-
-   <p>Realtime: —</p>
-
-   <p>Authentication: —</p>
-
-   <p>Storage: —</p>
-
-  </div>
-
- </div>
-
- <div class="z03-grid">
-
-  ${stat("—","Онлайн")}
-
-  ${stat("—","Сессии")}
-
- </div>
-
- ${note("Локальный режим")}
-
- `);
-
-}
-
+async function renderServer(){setContent("Сервер",'<div class="z03-card z03-record" id="zippy-health">Проверка Supabase…</div>');const el=$("zippy-health");try{const c=window.ZippySupabase;const [a,b]=await Promise.all([c.auth.getUser(),c.from("zippy_roles").select("role").limit(1)]);if(a.error||b.error)throw a.error||b.error;if(el.isConnected)el.textContent="Supabase: подключён · Authentication: работает · Realtime и Storage: не проверены";}catch(e){if(el.isConnected)el.textContent="Ошибка подключения";}}
 /* =========================================
    16. РЕЗЕРВНЫЕ КОПИИ
 ========================================= */
@@ -4065,6 +3984,8 @@ function renderPanel(){
 
   break;
 
+ case "real-user":
+  renderRealUser(selectedUser);break;
  case "user":
 
   renderUser();
@@ -4153,7 +4074,8 @@ panel.addEventListener("click",event=>{
 
  }
 
- if(action.startsWith("real-user:")){renderRealUser(action.slice(10));return;}
+ if(action.startsWith("real-user:")){selectedUser=action.slice(10);openPanel("real-user");return;}
+ if(action.startsWith("real-toggle:")){const u=serverUsers.find(x=>x.id===selectedUser);const k=action.slice(12);if(!u||u.role==="owner"||!["premium","verified","blocked","role"].includes(k))return;const v=k==="role"?(u.role==="admin"?"user":"admin"):!u[k];if(!confirm("Подтвердить изменение?"))return;window.ZippySupabase.from("zippy_roles").update({[k]:v}).eq("user_id",u.id).select("user_id").then(({data,error})=>{if(error||!data?.length){toast("Не удалось сохранить");return;}u[k]=v;if(currentPage==="real-user")renderRealUser(u.id);toast("Сохранено");});return;}
  if(action.startsWith("user:")){
 
   selectedUser=action.slice(5);
