@@ -970,11 +970,7 @@ function render(){
  <div class="card">
   ${row("profile","Аккаунт","account")}
   ${canSwitch()?row("switch","Другой профиль","accounts"):""}
-  ${row("lock","Конфиденциальность","privacy")}
-  ${row("bell","Уведомления","notifications")}
   ${row("palette","Оформление","appearance")}
-  ${row("chats","Настройки чатов","chatsettings")}
-  ${row("storage","Память и данные","storage")}
   ${row("globe","Язык","language")}
  </div>
 
@@ -1193,7 +1189,7 @@ function render(){
  </div>
 
  <p class="sub">
-  Другие языки появятся в следующих обновлениях.
+  
  </p>`;
 
  break;
@@ -1255,8 +1251,7 @@ function render(){
  </div>
 
  <p class="sub">
-  Демонстрационный интерфейс.
-  Серверная проверка прав пока не подключена.
+  
  </p>
 
  `:empty("lock","Нет доступа","");
@@ -1368,15 +1363,14 @@ function render(){
 
   <h3>Zippy</h3>
 
-  <p>Версия 0.2</p>
+  <p>Версия 0.5.0</p>
 
   <p>
    Твоё пространство для общения.
   </p>
 
   <p class="sub">
-   Локальная демонстрационная версия.
-   Серверное общение пока не подключено.
+   Авторизация и профили работают через Supabase.
   </p>
 
  </div>`;
@@ -1402,7 +1396,7 @@ function render(){
  html=empty(
   "info",
   titles[page]||"Zippy",
-  "Этот раздел появится в следующих обновлениях."
+  "Раздел недоступен."
  );
 
  }
@@ -3209,7 +3203,7 @@ function renderDeveloper(){
 
   ${stat(count,"Пользователи")}
 
-  ${stat("—","Онлайн")}
+  
 
   ${stat(premium,"Premium")}
 
@@ -3225,9 +3219,7 @@ function renderDeveloper(){
 
   ${item("♙","Пользователи","page:users")}
 
-  ${item("◉","Активность","page:activity")}
 
-  ${item("◷","Сессии","page:sessions")}
 
   ${item("+","Регистрации","page:registrations")}
 
@@ -3243,29 +3235,22 @@ function renderDeveloper(){
 
   ${item("⊘","Ограничения","page:restrictions")}
 
-  ${item("!","Жалобы","page:reports")}
 
  </div>
 
  <div class="z03-card">
 
-  ${item("◈","Рассылки","page:announcements")}
 
-  ${item("♧","Уведомления","page:notifications")}
 
-  ${item("ϟ","Zippy Official","page:official")}
 
  </div>
 
  <div class="z03-card">
 
-  ${item("≡","Журнал действий","page:logs")}
 
-  ${item("↑","Обновления","page:releases")}
 
   ${item("▤","Сервер","page:server")}
 
-  ${item("▣","Резервные копии","page:backups")}
 
  </div>
 
@@ -3512,7 +3497,7 @@ async function refreshDeveloper(){
  const status=document.getElementById("zippy-server-status"), overview=document.getElementById("zippy-overview");
  try{const c=window.ZippySupabase;const [p,r]=await Promise.all([c.from("zippy_profiles").select("created_at"),c.from("zippy_roles").select("role,premium,blocked")]);if(p.error||r.error)throw p.error||r.error;
  serverStats={total:p.data.length,premium:r.data.filter(x=>x.premium).length,blocked:r.data.filter(x=>x.blocked).length,admins:r.data.filter(x=>x.role==="admin").length};
- if(status?.isConnected){const grid=panel.querySelector(".z03-grid");if(grid)grid.innerHTML=stat(serverStats.total,"Пользователи")+stat("—","Онлайн")+stat(serverStats.premium,"Premium")+stat(serverStats.blocked,"Заблокированные");const badge=panel.querySelector(".z03-hero .z03-status");if(badge)badge.textContent="Supabase подключён";status.textContent="Данные Supabase · Онлайн пока не измеряется";}
+ if(status?.isConnected){const grid=panel.querySelector(".z03-grid");if(grid)grid.innerHTML=stat(serverStats.total,"Пользователи")+stat(serverStats.premium,"Premium")+stat(serverStats.blocked,"Заблокированные");const badge=panel.querySelector(".z03-hero .z03-status");if(badge)badge.textContent="Supabase подключён";status.textContent="Данные Supabase";}
  if(overview?.isConnected){const recent=d=>p.data.filter(x=>Date.now()-Date.parse(x.created_at)<d*86400000).length;overview.innerHTML='<div class="z03-grid">'+stat(serverStats.total,"Пользователи")+stat(recent(1),"24 h")+stat(recent(7),"7 d")+stat(recent(30),"30 d")+stat(serverStats.premium,"Premium")+stat(serverStats.admins,"Администраторы")+stat(serverStats.blocked,"Заблокированные")+'</div>';}
  }catch(e){if(status?.isConnected)status.textContent="Ошибка подключения к Supabase";if(overview?.isConnected)overview.textContent="Не удалось загрузить статистику";}
 }
