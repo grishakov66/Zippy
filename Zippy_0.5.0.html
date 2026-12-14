@@ -2014,7 +2014,16 @@ render();
 });
 </script>
 
-</body>
+<script>
+window.ZippyRegistrationStep=function(mode){return new Promise(resolve=>{
+const panel=document.createElement("div");panel.style.cssText="position:fixed;inset:0;z-index:2147483647;background:#101b2a;color:#fff;display:flex;flex-direction:column;justify-content:center;align-items:center;padding:24px;font:16px system-ui;gap:18px;text-align:center;overflow:auto";
+const h=document.createElement("h1"),p=document.createElement("p"),b=document.createElement("button"),cancel=document.createElement("button");b.style.cssText="background:#398cf4;color:white;border:0;border-radius:14px;padding:15px;width:min(100%,360px);font:inherit";cancel.style.cssText="background:none;color:#aabbd0;border:0;padding:12px;font:inherit";panel.append(h,p);const done=v=>{panel.remove();resolve(v)};
+if(mode==="otp"){h.textContent="Подтверждение номера";p.textContent="Введите код из SMS.";const input=document.createElement("input");input.inputMode="numeric";input.autocomplete="one-time-code";input.maxLength=8;input.style.cssText="padding:16px;border-radius:12px;font-size:24px;width:min(100%,280px);text-align:center";panel.append(input);b.textContent="Подтвердить";b.onclick=()=>{if(/^\d{4,8}$/.test(input.value.trim()))done(input.value.trim())};cancel.textContent="Отмена";cancel.onclick=()=>done(null);}
+else if(mode==="privacy"){h.textContent="Конфиденциальность";p.textContent="Zippy хранит данные аккаунта и сообщения на сервере для работы сервиса. Доступ ограничивается правилами авторизации. Сквозное шифрование пока не реализовано; уполномоченные администраторы инфраструктуры могут иметь технический доступ. Не отправляйте чувствительные данные, если не уверены в безопасности.";b.textContent="Я прочитал и согласен";b.onclick=()=>done(true);cancel.textContent="Не согласен";cancel.onclick=()=>done(false);}
+else{const slides=[["⚡","Добро пожаловать в Zippy","Общайтесь с друзьями"],["💬","Чаты","Откройте контакт, чтобы начать переписку"],["🔎","Поиск","Найдите зарегистрированного друга по номеру или Username"],["👤","Профиль","Настройте имя, аватар и конфиденциальность"],["⭐","Premium","Дополнительные возможности аккаунта"]];let i=0;const render=()=>{h.textContent=slides[i][0]+" "+slides[i][1];p.textContent=slides[i][2]+" · "+(i+1)+"/"+slides.length;b.textContent=i===slides.length-1?"Начать":"Далее"};b.onclick=()=>{if(i===slides.length-1)done(true);else{i++;render()}};cancel.textContent="Пропустить";cancel.onclick=()=>done(true);let x=0;panel.addEventListener("touchstart",e=>x=e.touches[0].clientX,{passive:true});panel.addEventListener("touchend",e=>{const d=e.changedTouches[0].clientX-x;if(d<-50&&i<slides.length-1){i++;render()}else if(d>50&&i>0){i--;render()}},{passive:true});render();}
+panel.append(b,cancel);document.body.append(panel);
+})};
+</script></body>
 </html>
 <!-- ZIPPY 0.3 DEVELOPER & LANGUAGES -->
 <style>
@@ -20526,14 +20535,25 @@ form.addEventListener("submit",async e=>{
    throw result.error;
   }
 
-  if(!result.data.session){
-
-   error(
-    "Для регистрации требуется подтверждение номера."
-   );
-
+  if(register){
+   const client=await getClient();
+   if(result.data.session){
+    await client.auth.signOut();
+    error("Регистрация требует включённого SMS-подтверждения на сервере.");
+    return;
+   }
+   const code=await window.ZippyRegistrationStep("otp");
+   if(!code)return;
+   const verified=await client.auth.verifyOtp({phone:number,token:code,type:"sms"});
+   if(verified.error)throw verified.error;
+   const consent=await window.ZippyRegistrationStep("privacy");
+   if(!consent){await client.auth.signOut();return;}
+   const saved=await client.auth.updateUser({data:{privacy_accepted_at:new Date().toISOString(),privacy_version:"1"}});
+   if(saved.error)throw saved.error;
+   await window.ZippyRegistrationStep("tour");
+  }else if(!result.data.session){
+   error("Номер телефона не подтверждён.");
    return;
-
   }
 
   password.value="";
