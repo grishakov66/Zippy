@@ -1,0 +1,531 @@
+'use strict';
+const $=s=>document.querySelector(s),root=$('#root'),ov=$('#overlay');
+const icons={chat:'M4 5h16v12H9l-5 4z M8 9h8 M8 13h5',users:'M15 20v-2a4 4 0 0 0-4-4H7a4 4 0 0 0-4 4v2 M9 10a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7 M16 4a3.5 3.5 0 0 1 0 7 M17 15a4 4 0 0 1 4 4v1',settings:'M4 6h16 M4 12h16 M4 18h16 M8 3v6 M16 9v6 M11 15v6',user:'M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2 M12 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8',search:'M21 21l-5-5 M17 10a7 7 0 1 1-14 0 7 7 0 0 1 14 0',plus:'M12 5v14 M5 12h14',edit:'M13 5l6 6 M4 20l5-1 12-12-5-5L4 14z',more:'M5 12h.01 M12 12h.01 M19 12h.01',back:'M19 12H5l7-7 M5 12l7 7',chevron:'m9 6 6 6-6 6',phone:'M7 3H4a1 1 0 0 0-1 1c0 9.4 7.6 17 17 17a1 1 0 0 0 1-1v-3l-5-2-2 2a14 14 0 0 1-7-7l2-2z',bell:'M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9 M10 21h4',palette:'M12 3a9 9 0 1 0 0 18h1a2 2 0 0 0 1-4c-1-1 0-2 2-2h1a4 4 0 0 0 4-4 9 9 0 0 0-9-8z M7 11h.01 M11 7h.01 M16 7h.01',lock:'M6 11h12v10H6z M8 11V7a4 4 0 0 1 8 0v4',folder:'M3 5h7l2 3h9v12H3z',star:'m12 3 2.8 5.7 6.2.9-4.5 4.4 1.1 6.2-5.6-2.9-5.6 2.9 1.1-6.2L3 9.6l6.2-.9z',smile:'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18 M8 10h.01 M16 10h.01 M8 14q4 5 8 0',device:'M7 3h10v18H7z M11 18h2',data:'M5 6h14v4H5z M5 14h14v4H5z M8 8h.01 M8 16h.01',globe:'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18 M3 12h18 M12 3q8 9 0 18 M12 3q-8 9 0 18',info:'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18 M12 11v5 M12 7h.01',logout:'M10 3H4v18h6 M10 12h11 M17 8l4 4-4 4',send:'M3 4l18 8-18 8 4-8z M7 12h14',mic:'M9 5a3 3 0 0 1 6 0v7a3 3 0 0 1-6 0z M5 11v1a7 7 0 0 0 14 0v-1 M12 19v3',clip:'M8 13l7-7a3 3 0 0 1 4 4l-9 9a5 5 0 0 1-7-7l9-9 M7 15l8-8',share:'M12 15V3 M7 8l5-5 5 5 M4 13v8h16v-8',archive:'M4 8h16v13H4z M3 3h18v5H3z M9 12h6',pin:'M7 4h10 M8 4l1 7-4 4h14l-4-4 1-7 M12 15v6',check:'m5 12 4 4L19 6',close:'M6 6l12 12 M18 6 6 18',group:'M4 4h16v14H4z M8 8h.01 M16 8h.01 M8 13q4 4 8 0',channel:'M4 9h4l12-5v16L8 15H4z M8 15l2 5',bolt:'M13 2 4 14h7l-1 8 10-13h-7z',reply:'M9 5 3 11l6 6 M3 11h10a7 7 0 0 1 7 7',copy:'M8 8h12v12H8z M16 8V4H4v12h4',trash:'M4 6h16 M9 6V3h6v3 M6 6l1 15h10l1-15 M10 10v7 M14 10v7',shield:'M12 3l8 3v6c0 4-4 7-8 9-4-2-8-5-8-9V6z M9 12l2 2 4-4',sort:'M7 4v16 M4 17l3 3 3-3 M17 20V4 M14 7l3-3 3 3',camera:'M3 8h4l2-3h6l2 3h4v12H3z M12 11a3 3 0 1 0 0 6 3 3 0 0 0 0-6',image:'M3 4h18v16H3z M7 9h.01 M3 17l5-5 4 4 4-5 5 6'};
+const ico=n=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${icons[n]||icons.info}" ${n==='more'?'stroke-width="3.4"':''}/></svg>`;
+const h=v=>String(v??'').replace(/[&<>"']/g,x=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[x]));
+const btn=(i,action,label,cls='')=>`<button class="round ${cls}" type="button" data-act="${action}" aria-label="${h(label)}" title="${h(label)}">${ico(i)}</button>`;
+const row=(i,label,act,detail='',color='')=>`<button class="row" data-act="${act}"><span class="tile ${color}">${ico(i)}</span><span class="label">${h(label)}</span><span class="trail">${h(detail)}${ico('chevron')}</span></button>`;
+const group=(label,content)=>`${label?`<div class="section-label">${h(label)}</div>`:''}<div class="group">${content}</div>`;
+const empty=(icon,title,desc,action='',label='')=>`<div class="empty"><div class="symbol">${ico(icon)}</div><h3>${h(title)}</h3><p>${h(desc)}</p>${action?`<button class="small-button" data-act="${action}">${h(label)}</button>`:''}</div>`;
+const time=ts=>{let d=new Date(ts);return isNaN(+d)?'':d.toDateString()===new Date().toDateString()?d.toLocaleTimeString(activeLocale(),{hour:'2-digit',minute:'2-digit'}):d.toLocaleDateString(activeLocale(),{day:'numeric',month:'short'})};
+const date=ts=>new Date(ts).toLocaleDateString('ru-RU',{day:'numeric',month:'long'});
+const safeImg=v=>{try{let u=new URL(v);return u.protocol==='https:'?h(u.href):''}catch{return ''}};
+const name=p=>p?.display_name||p?.username||tr('Пользователь');
+const initials=n=>String(n||'Z').trim().split(/\s+/).slice(0,2).map(x=>x[0]?.toUpperCase()).join('');
+function avatar(p,cls=''){let own=p===state.user?.profile,local=own&&state.local.profileImage;let photo=typeof local==='string'&&/^data:image\/(?:png|jpeg|webp);base64,[A-Za-z0-9+/=]+$/.test(local)?h(local):safeImg(p?.avatar_url);return `<span class="avatar ${cls}">${photo?`<img src="${photo}" alt="" loading="lazy">`:h(initials(name(p)))}</span>`}
+const state={user:null,client:null,demo:false,route:'chats',stack:[],filter:'all',search:'',contacts:[],inbox:[],rooms:[],peer:null,room:null,msgs:[],reactions:[],receipts:[],reply:null,prefs:{},local:{},busy:false,sort:'name',authMode:'login',blocked:false};
+let toastTimer,refreshTimer,typingTimer,sessionLoading=false,restoringSession=false,authEpoch=0;
+const storageKey=()=>`zippy:rebuild:${state.user?.id||'guest'}`;
+function readLocal(){try{state.local=JSON.parse(localStorage.getItem(storageKey())||'{}')}catch{state.local={}}state.local.contacts??=[];state.local.folders??=[];state.local.chatPrefs??={};state.local.saved??=[];state.contacts=state.local.contacts}
+function saveLocal(){try{localStorage.setItem(storageKey(),JSON.stringify(state.local))}catch{toast(tr('Не удалось сохранить на устройстве'))}}
+function clearToast(){clearTimeout(toastTimer);const el=$('#toast');el.classList.remove('show','auto-login')}
+function toast(t,duration=3000,automatic=false){const el=$('#toast');clearToast();el.textContent=t;el.classList.toggle('auto-login',automatic);el.classList.add('show');toastTimer=setTimeout(clearToast,duration)}
+// Presets and private user photos. Photos are decoded and stored only on this device.
+const WALLPAPERS=[['zippy','Zippy'],['cosmos','Космос'],['nature','Природа'],['geometry','Геометрия'],['waves','Волны'],['dots','Точки'],['solid','Однотонные'],['custom','Свои обои']];
+let wallpaperRequest=0;
+function customWallpaper(){
+ const p=state.local.customWallpaper;
+ return p&&typeof p.data==='string'&&p.data.length<=1200000&&/^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(p.data)&&['stretch','cover'].includes(p.fit)?p:null;
+}
+function currentWallpaper(){
+ const v=state.local.wallpaper;
+ if(v==='glow')return 'solid';
+ if(v==='custom'&&!customWallpaper())return 'solid';
+ return WALLPAPERS.some(([id])=>id===v)?v:state.local.pattern===false?'solid':'zippy';
+}
+function wallpaperName(){return tr(WALLPAPERS.find(([id])=>id===currentWallpaper())[1])}
+function wallpaperPage(){
+ const selected=currentWallpaper(),photo=customWallpaper();
+ const tiles=WALLPAPERS.map(([id,label])=>{
+  const own=id==='custom';
+  const thumb='<span class="wallpaper-thumb'+(own&&!photo?' custom-empty':'')+'" data-wallpaper="'+id+'">'+(own?'<span class="wallpaper-upload-mark" '+(photo?'hidden':'')+' aria-hidden="true">'+ico('camera')+'</span>':'')+'<span class="wallpaper-check" aria-hidden="true">'+ico('check')+'</span></span>';
+  const choice='<button type="button" class="wallpaper-choice '+(id===selected?'selected':'')+'" data-act="wallpaper-set:'+id+'" aria-pressed="'+(id===selected)+'">'+thumb+'<span class="wallpaper-name">'+h(tr(label))+'</span></button>';
+  return own?'<div class="wallpaper-custom">'+choice+'<button type="button" class="wallpaper-replace" data-act="wallpaper-replace" aria-label="'+h(tr('Выбрать изображение'))+'" title="'+h(tr('Выбрать изображение'))+'" '+(!photo?'hidden':'')+'>'+ico('camera')+'</button></div>':choice;
+ }).join('');
+ return '<div class="wallpaper-preview" aria-hidden="true"><span class="pmsg">'+h(tr('Привет! Как тебе новый Zippy?'))+'</span><span class="pmsg out">'+h(tr('Здорово, теперь всё по-новому ⚡'))+'</span><span class="pmsg">'+h(tr('На связи!'))+'</span></div><div class="wallpaper-grid">'+tiles+'</div><input class="wallpaper-file" type="file" accept="image/*" hidden aria-label="'+h(tr('Выбрать изображение'))+'">';
+}
+function refreshWallpaperChoices(){
+ const id=currentWallpaper(),photo=customWallpaper();
+ applyTheme();
+ for(const button of document.querySelectorAll('.wallpaper-choice')){
+  const selected=button.dataset.act==='wallpaper-set:'+id;
+  button.classList.toggle('selected',selected);button.setAttribute('aria-pressed',String(selected));
+ }
+ for(const thumb of document.querySelectorAll('.wallpaper-thumb[data-wallpaper="custom"]'))thumb.classList.toggle('custom-empty',!photo);
+ for(const mark of document.querySelectorAll('.wallpaper-upload-mark'))mark.hidden=!!photo;
+ for(const button of document.querySelectorAll('.wallpaper-replace'))button.hidden=!photo;
+}
+function saveWallpaper(id,photo){
+ const next={...state.local,wallpaper:id,pattern:id!=='solid'};
+ if(photo)next.customWallpaper=photo;
+ try{localStorage.setItem(storageKey(),JSON.stringify(next));state.local=next}
+ catch{toast(tr('Не удалось сохранить на устройстве'),2000,true);return false}
+ refreshWallpaperChoices();return true;
+}
+function setWallpaper(id){
+ if(!WALLPAPERS.some(([k])=>k===id)||!state.user)return;
+ if(id==='custom'&&!customWallpaper()){chooseCustomWallpaper();return}
+ wallpaperRequest++;saveWallpaper(id);
+}
+function wallpaperFit(width,height){
+ if(!Number.isFinite(width)||!Number.isFinite(height)||width<1||height<1||width>height)return null;
+ return height/width<=1.15?'stretch':'cover';
+}
+async function decodeWallpaperImage(file){
+ if(!file||file.size<1||file.size>40*1024*1024||(file.type&&!file.type.startsWith('image/'))||/svg/i.test(file.type)||/\.svgz?$/i.test(file.name||''))throw Error('format');
+ let source=null,url=null;
+ try{
+  if(typeof createImageBitmap==='function'){
+   try{source=await createImageBitmap(file,{imageOrientation:'from-image'})}catch{}
+  }
+  if(!source){
+   url=URL.createObjectURL(file);
+   source=await new Promise((resolve,reject)=>{const img=new Image();img.onload=()=>resolve(img);img.onerror=reject;img.src=url});
+  }
+  const width=source.naturalWidth||source.width,height=source.naturalHeight||source.height,fit=wallpaperFit(width,height);
+  if(!fit)throw Error('orientation');
+  const canvas=document.createElement('canvas'),scale=Math.min(1,1920/Math.max(width,height));
+  canvas.width=Math.max(1,Math.round(width*scale));canvas.height=Math.max(1,Math.round(height*scale));
+  const ctx=canvas.getContext('2d',{alpha:false});
+  if(!ctx)throw Error('canvas');
+  ctx.fillStyle='#0d0b14';ctx.fillRect(0,0,canvas.width,canvas.height);ctx.drawImage(source,0,0,canvas.width,canvas.height);
+  let data=canvas.toDataURL('image/jpeg',.86);
+  if(data.length>1200000)data=canvas.toDataURL('image/jpeg',.65);
+  if(data.length>1200000)data=canvas.toDataURL('image/jpeg',.42);
+  if(!/^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(data)||data.length>1200000)throw Error('encoding');
+  return {data,fit};
+ }finally{if(source&&typeof source.close==='function')source.close();if(url)URL.revokeObjectURL(url)}
+}
+function chooseCustomWallpaper(){
+ if(!state.user)return;
+ const scope=ov.querySelector('.wallpaper-file')?ov:root,input=scope.querySelector('.wallpaper-file');
+ if(!input)return;
+ const request=++wallpaperRequest,owner=state.user.id,epoch=authEpoch;
+ input.value='';
+ input.onchange=async()=>{
+  const file=input.files?.[0];if(!file)return;
+  try{
+   const photo=await decodeWallpaperImage(file);
+   if(request!==wallpaperRequest||owner!==state.user?.id||epoch!==authEpoch)return;
+   saveWallpaper('custom',photo);
+  }catch{
+   if(request===wallpaperRequest&&owner===state.user?.id&&epoch===authEpoch)toast(tr('Фото не подходит для обоев'),2000,true);
+  }finally{input.value=''}
+ };
+ input.click();
+}
+function applyTheme(){let mode=state.local.theme||'dark';document.documentElement.classList.toggle('light',mode==='light'||mode==='system'&&matchMedia('(prefers-color-scheme: light)').matches);document.documentElement.classList.toggle('no-pattern',currentWallpaper()==='solid');document.documentElement.setAttribute('data-chat-wallpaper',currentWallpaper());const custom=customWallpaper();if(custom){document.documentElement.style.setProperty('--wp-custom-image','url("'+custom.data+'")');document.documentElement.style.setProperty('--wp-custom-size',custom.fit==='stretch'?'100% 100%':'cover')}else{document.documentElement.style.removeProperty('--wp-custom-image');document.documentElement.style.removeProperty('--wp-custom-size')}document.documentElement.style.setProperty('--font',`${state.local.font||16}px`);let ac=state.local.accent;if(/^#[0-9a-f]{6}$/i.test(ac||'')){document.documentElement.style.setProperty('--accent',ac);document.documentElement.style.setProperty('--accent-soft',ac+'25');document.documentElement.style.setProperty('--out',document.documentElement.classList.contains('light')?'color-mix(in srgb, '+ac+' 26%, #ffffff)':'color-mix(in srgb, '+ac+' 62%, #261742)')}else{document.documentElement.style.removeProperty('--accent');document.documentElement.style.removeProperty('--accent-soft');document.documentElement.style.removeProperty('--out')}document.querySelector('meta[name=theme-color]').content=document.documentElement.classList.contains('light')?'#f7f6fa':'#08090b'}
+function go(route){closeSheet();if(route==='language')languageQuery='';if(state.route!==route)state.stack.push(state.route);state.route=route;state.search='';state.peer=null;state.room=null;state.reply=null;render();if(route==='chats'||route==='contacts'||route==='search')refreshInbox();if(route==='chats'||route==='search')refreshRooms()}
+function tab(route){closeSheet();state.stack=[];state.route=route;state.search='';state.peer=null;state.room=null;state.reply=null;render();if(route==='chats'||route==='contacts'||route==='search')refreshInbox();if(route==='chats'||route==='search')refreshRooms()}
+function back(){if(ov.children.length){closeSheet();return}state.route=state.stack.pop()||'chats';state.peer=null;state.room=null;state.reply=null;state.search='';render();if(state.route==='chats')refreshInbox()}
+function closeSheet(){ov.replaceChildren()}
+function sheet(title,content){ov.innerHTML=`<div class="overlay ${title===tr('Действия с сообщением')?'context-sheet':''}"><section class="sheet" role="dialog" aria-modal="true" aria-label="${h(title)}"><div class="handle"></div><header class="sheet-head"><h2>${h(title)}</h2>${btn('close','close',tr('Закрыть'),'flat')}</header>${content}</section></div>`;ov.firstElementChild.onclick=e=>{if(e.target===ov.firstElementChild)closeSheet()};return $('.sheet')}
+function head(title,actions='',sub=false){return `<header class="top ${sub?'sub':''}">${sub?btn('back','back',tr('Назад')):''}<h1>${h(title)}</h1>${actions}</header>`}
+function nav(){let r=state.route,active=['contacts','calls','chats','profile','search'].includes(r)?r:'profile';return `${trMarkup("<div class=\"nav-shell\"><nav class=\"nav\" aria-label=\"Основные разделы\">")}${[['contacts','users',tr('Контакты')],['calls','phone',tr('Звонки')],['chats','chat',tr('Чаты')],['profile','user',tr('Профиль')]].map(([key,i,label])=>`<button class="${key==='profile'?'nav-profile ':''}${active===key?'active':''}" data-act="tab:${key}" aria-label="${label}" title="${label}" aria-current="${active===key?'page':'false'}">${key==='profile'?avatar(state.user.profile,'gold'):ico(i)}</button>`).join('')}</nav><button class="nav-search ${active==='search'?'active':''}${trMarkup("\" data-act=\"tab:search\" aria-label=\"Поиск\" title=\"Поиск\">")}${ico('search')}</button></div>`}
+function searchBox(placeholder=tr('Поиск')){return `<label class="search">${ico('search')}<input id="page-search" type="search" placeholder="${h(placeholder)}" value="${h(state.search)}" autocomplete="off" aria-label="${h(placeholder)}"></label>`}
+function tabs(items){return `<div class="tabs">${items.map(([id,label])=>`<button class="tab ${state.filter===id?'active':''}" data-act="filter:${h(id)}">${h(label)}</button>`).join('')}</div>`}
+function personRow(p,preview='',ts='',action='peer:'+p.id){const pref=state.local.chatPrefs[p.id]||{};return `<button class="chat-row" data-act="${h(action)}" data-peer="${h(p.id)}">${avatar(p)}<div class="copy"><b>${pref.pin?'⌖ ':''}${h(name(p))}</b><p>${h(preview||(p.username?'@'+p.username:tr('Контакт Zippy')))}</p></div><div class="end"><time>${h(time(ts))}</time>${p.unread?`<span class="count">${p.unread}</span>`:''}</div></button>`}
+function findPeer(id){return state.contacts.find(p=>p.id===id)||state.inbox.find(p=>p.id===id)||state.demo&&demoPeople.find(p=>p.id===id)}
+function inboxAction(icon,title,detail,action,style='violet',service=false){return `<button class="inbox-action ${service?'service-action':''}" data-act="${action}"><span class="inbox-icon ${style}">${ico(icon)}</span><span class="inbox-copy"><strong>${h(title)}</strong>${detail?`<small>${h(detail)}</small>`:''}</span>${service?trMarkup('<span class="service-open">Открыть</span>'):ico('chevron')}</button>`}
+function inboxServices(){let apps=[['folder',tr('Папки с чатами'),tr('Собери свои подборки'),'go:folders','violet'],['group',tr('Создать группу'),tr('Общение с участниками'),'create:group','indigo'],['channel',tr('Создать канал'),tr('Публикации и новости'),'create:channel','rose'],['palette',tr('Оформление'),tr('Темы и цвет сообщений'),'go:appearance','teal'],['search',tr('Найти пользователя'),tr('По телефону или имени'),'contact','orange']];return `${trMarkup("<section class=\"inbox-services\"><h2>Сервисы Zippy</h2>")}${apps.map(x=>inboxAction(...x,true)).join('')}</section>`}
+function listChats(){let q=state.search.toLowerCase(),items=state.inbox.filter(p=>!q||[name(p),p.username,p.last?.body].some(v=>String(v||'').toLowerCase().includes(q)));let f=state.local.folders.find(f=>f.id===state.filter);if(f)items=items.filter(p=>f.peers.includes(p.id));if(state.filter==='groups'||state.filter==='channels'){let kind=state.filter==='groups'?'group':'channel';return roomsHtml(state.rooms.filter(r=>r.kind===kind))||empty('group',tr('Пока ничего нет'),tr('Создай группу или канал.'),'new',tr('Создать'))}items=items.filter(p=>!!state.local.chatPrefs[p.id]?.archive===(state.filter==='archive'));items.sort((a,b)=>Number(!!state.local.chatPrefs[b.id]?.pin)-Number(!!state.local.chatPrefs[a.id]?.pin));const personal=items.map(p=>personRow(p,p.last?.body,p.last?.created_at)).join('');if(state.filter==='all'&&!state.search){let rooms=state.rooms.filter(r=>r.kind==='group');let channels=state.rooms.filter(r=>r.kind==='channel');return `<section class="inbox-conversations">${personal}${roomsHtml(rooms)}${inboxAction('star',tr('Избранное'),state.local.saved.length?`${state.local.saved.length}${trMarkup(" сохранённых сообщений")}`:'','go:saved','blue')}${inboxAction('users',tr('Пригласить друзей'),tr('Поделиться ссылкой на Zippy'),'invite','violet')}</section>${inboxServices()}${channels.length?`${trMarkup("<section class=\"inbox-services\"><h2>Мои каналы</h2>")}${roomsHtml(channels)}</section>`:''}`;}return personal||empty('chat',state.search?tr('Ничего не найдено'):tr('Здесь будут твои чаты'),state.search?tr('Попробуй другой запрос.'):tr('Найди пользователя Zippy и начни переписку.'),'new',tr('Новое сообщение'))}
+function roomsHtml(rooms){return rooms.map(r=>`<button class="chat-row" data-act="room:${h(r.id)}"><span class="avatar">${ico(r.kind==='group'?'group':'channel')}</span><div class="copy"><b>${h(r.title)}</b><p>${r.kind==='group'?tr('Группа'):tr('Канал')}</p></div>${ico('chevron')}</button>`).join('')}
+function listContacts(){const q=state.search.toLowerCase();let ps=state.contacts.filter(p=>[name(p),p.username].some(x=>String(x||'').toLowerCase().includes(q)));if(state.sort==='name')ps.sort((a,b)=>name(a).localeCompare(name(b),activeLocale()));return ps.length?ps.map(p=>personRow(p,p.username?'@'+p.username:tr('Контакт Zippy'))).join(''):empty('users',q?tr('Ничего не найдено'):tr('Контактов пока нет'),q?tr('Измени поисковый запрос.'):tr('Добавь зарегистрированных пользователей по имени или телефону.'),'contact',tr('Новый контакт'))}
+function listSearch(){let q=state.search.trim().toLowerCase(),kind=state.local.searchKind||'all';let unique=[...new Map([...state.contacts,...state.inbox].map(x=>[x.id,x])).values()];let ps=unique.filter(p=>(kind==='messages'?[p.last?.body]:[name(p),p.username,p.last?.body]).some(v=>String(v||'').toLowerCase().includes(q)));let rs=state.rooms.filter(r=>(kind!=='groups'||r.kind==='group')&&(kind!=='channels'||r.kind==='channel')&&String(r.title||'').toLowerCase().includes(q));let people=['all','people','messages'].includes(kind)?ps.map(p=>personRow(p,kind==='messages'?p.last?.body:p.username?'@'+p.username:p.last?.body)).join(''):'';let rooms=['all','groups','channels'].includes(kind)?roomsHtml(rs):'';let contents=people+rooms;if(!contents)contents=empty('search',tr('Ничего не найдено'),q?tr('Попробуй изменить запрос.'):tr('Введи имя или текст сообщения.'));return contents+((kind==='all'||kind==='people')?`${trMarkup("<button class=\"small-button\" style=\"margin:12px auto;display:block\" data-act=\"contact\">Найти аккаунт Zippy</button>")}`:'')}
+function settingsRows(){return group(tr('Настройки'),row('bell',tr('Уведомления и звуки'),'go:notifications','','pink')+row('palette',tr('Оформление'),'go:appearance','','purple')+row('lock',tr('Конфиденциальность'),'go:privacy')+row('shield',tr('Способы входа'),'login-methods','','purple')+row('data',tr('Данные и память'),'go:data','','orange')+row('device',tr('Устройства'),'go:devices','','green')+row('globe',tr('Язык'),'go:language',languageName(zippyLanguage),'purple'))}
+function render(){if(!state.user)return renderAuth();applyTheme();if(state.route==='chat'||state.route==='roomchat')return renderChat();if(state.route==='saved')return renderSavedChat();let r=state.route,p=state.user.profile,content='',header='',sub=!['chats','contacts','calls','profile','search'].includes(r);
+if(r==='chats'){header=head(tr('Чаты'),btn('edit','new',tr('Новое сообщение'),'flat')+btn('more','chat-options',tr('Меню'),'flat'));content=`<div class="inbox-filter">${tabs([['all',tr('Все')],['personal',tr('Личные')],['groups',tr('Группы')],['channels',tr('Каналы')]])}</div>${!['all','personal','groups','channels'].includes(state.filter)?`<div class="inbox-subfilter"><span>${state.filter==='archive'?tr('Архив'):h(state.local.folders.find(x=>x.id===state.filter)?.name||tr('Папка'))}${trMarkup("</span><button class=\"small-button\" data-act=\"filter:all\">Все чаты</button></div>")}`:''}<div id="list" class="inbox-page">${listChats()}</div>`}
+else if(r==='contacts'){header=head(tr('Контакты'),btn('sort','sort',tr('Сортировка'),'flat')+btn('plus','contact',tr('Новый контакт'),'flat'));content=searchBox(tr('Поиск'))+`<button class="contact-link" data-act="invite"><span class="tile">${ico('share')}${trMarkup("</span>Пригласить друзей</button><div class=\"contact-list\" id=\"list\">")}${listContacts()}</div>`}
+else if(r==='calls'){header=head(tr('Звонки'),btn('more','calls-options',tr('Меню'),'flat'));content=`<div class="call-body"><button class="contact-link" data-act="call"><span class="tile">${ico('phone')}${trMarkup("</span>Начать новый звонок</button>")}${empty('phone',tr('Звонков пока нет'),tr('Аудио- и видеозвонки пока не подключены.'))}</div>`}
+else if(r==='search'){header=head(tr('Поиск'));let k=state.local.searchKind||'all';content=searchBox(tr('Поиск в Zippy'))+`<div class="tabs search-tabs">${[['all',tr('Все')],['people',tr('Люди')],['messages',tr('Сообщения')],['groups',tr('Группы')],['channels',tr('Каналы')]].map(([x,label])=>`<button class="tab ${x===k?'active':''}" data-act="search-kind:${x}">${label}</button>`).join('')}</div><div id="list">${listSearch()}</div>`}
+else if(r==='profile'){header='';content=`${trMarkup("<section class=\"profile-cover\"><div class=\"cover-controls\"><button class=\"cover-share\" data-act=\"invite\" aria-label=\"Поделиться профилем\">")}${ico('share')}${trMarkup("</button><button class=\"cover-edit\" data-act=\"edit-profile\">Изменить</button></div><div class=\"cover-pattern-text\" aria-hidden=\"true\">")}${ico('bolt')}</div><div class="profile-id"><div class="profile-portrait">${avatar(p,'big gold')}${trMarkup("<button class=\"photo-edit\" data-act=\"avatar-edit\" aria-label=\"Изменить фото\">")}${ico('camera')}</button></div><button class="status-pill" data-act="status-edit">${ico('smile')}<span>${h(state.local.profileStatus||tr('Установить статус'))}</span></button></div></section><section class="profile-info"><h1>${h(name(p))} ${state.user.verified||state.user.role==='owner'?'<span class="verified">✦</span>':''}</h1><div class="profile-identifiers"><button class="profile-username" data-act="edit-profile">${p.username?'@'+h(p.username):tr('@ Добавить имя пользователя')}</button>${state.user.phone?`<span class="profile-phone">${h(state.user.phone)}</span>`:''}</div>${state.user.premium||state.user.role==='owner'?'<div class="premium">✦ Zippy Premium</div>':''}${p.bio?`<p class="profile-bio">${h(p.bio)}</p>`:''}</section><div class="profile-groups">${group('',row('star',tr('Избранное'),'go:saved','','purple')+row('folder',tr('Папки с чатами'),'go:folders')+row('smile',tr('Стикеры и эмодзи'),'go:stickers','','pink')+row('channel',tr('Создать канал'),'create:channel','','blue'))}${group('',row('bell',tr('Уведомления и звуки'),'go:notifications','','pink')+row('palette',tr('Оформление'),'go:appearance','','blue')+row('lock',tr('Конфиденциальность'),'go:privacy','','gray')+row('shield',tr('Способы входа'),'login-methods','','purple')+row('data',tr('Данные и память'),'go:data','','orange')+row('device',tr('Устройства'),'go:devices','','green')+row('globe',tr('Язык'),'go:language',languageName(zippyLanguage),'purple'))}${group('',row('info',tr('О приложении'),'go:about')+(state.user.role==='owner'||state.user.role==='admin'?row('shield',tr('Управление'),'go:staff'):'')+row('logout',tr('Выйти из аккаунта'),'logout','','orange'))}</div>`}
+else if(r==='settings'){header=head(tr('Настройки'),'',true);content=settingsRows()+group(tr('Общение'),row('folder',tr('Папки с чатами'),'go:folders')+row('smile',tr('Стикеры и эмодзи'),'go:stickers','','pink'))}
+else{let x=subpage(r);header=head(x.title,'',true);content=x.html}root.innerHTML=`<div class="app">${state.demo?trMarkup('<div class="demo-mark">Демонстрация · данные на устройстве</div>'):''}${header}<main class="body ${r==='profile'?'profile-body':''}">${content}</main>${nav()}</div>`;if(r==='language'){const field=$('#language-search');if(field)field.oninput=()=>{languageQuery=field.value;$('#languages-list').innerHTML=languageRows()}}let input=$('#page-search');if(input)input.oninput=()=>{state.search=input.value;renderList()};if(r==='privacy'||r==='notifications'||r==='appearance')bindSettings();if(r==='devices'&&!state.demo)loadDevices();if(r==='staff'&&!state.demo)loadStaff()}
+function renderList(){const l=$('#list');if(l)l.innerHTML=state.route==='chats'?listChats():state.route==='contacts'?listContacts():listSearch()}
+function toggle(label,k,def=false,server=false){let v=server?state.prefs[k]:state.local[k];return `<label class="row"><span class="label">${h(label)}</span><input type="checkbox" class="toggle" data-${server?'pref':'local'}="${k}" ${v??def?'checked':''}></label>`}
+function selectRow(label,key,options,def,server=false){let v=(server?state.prefs[key]:state.local[key])??def;return `<label class="row"><span class="label">${h(label)}</span><select data-${server?'pref':'local'}="${key}">${options.map(([a,b])=>`<option value="${h(a)}" ${String(v)===String(a)?'selected':''}>${h(b)}</option>`).join('')}</select></label>`}
+
+let languageQuery='';
+function languageRows(){
+ const q=languageQuery.trim().toLocaleLowerCase();
+ return ZIPPY_LANGUAGE_ORDER.filter(code=>!q||[code,languageName(code),languageName(code,'ru'),languageName(code,'en'),languageName(code,activeLocale())].some(x=>x.toLocaleLowerCase().includes(q))).map(code=>{
+ const native=languageName(code),local=languageName(code,activeLocale()),sel=zippyLanguage===code;
+ return '<button class="row language-row" data-act="language-set:'+h(code)+'" aria-pressed="'+sel+'"><span class="language-names"><b dir="auto">'+h(native)+'</b><small dir="auto" '+(native===local?'hidden':'')+'>'+h(local)+'</small></span><span class="language-radio '+(sel?'selected':'')+'" aria-hidden="true">'+(sel?ico('check'):'')+'</span></button>'
+ }).join('')||'<p class="caption">'+h(tr('Ничего не найдено'))+'</p>'
+}
+function languagePage(){
+ return '<label class="search language-search">'+ico('search')+'<input id="language-search" type="search" value="'+h(languageQuery)+'" autocomplete="off" placeholder="'+h(tr('Поиск языков'))+'" aria-label="'+h(tr('Поиск языков'))+'"></label><div class="section-label" id="language-label">'+h(tr('Язык Zippy'))+'</div><div class="group" id="languages-list">'+languageRows()+'</div><p class="caption" id="language-caption" '+(['ru','en'].includes(activeLocale())?'hidden':'')+'>'+h(tr('Некоторые второстепенные тексты отображаются на английском.'))+'</p>'
+}
+// Change language without rebuilding the scrolling container, reordering rows,
+// losing the search query, or moving the selected language out from under a tap.
+function setLanguageInPage(code){
+ const body=$('.body'),list=$('#languages-list'),scroll=body?.scrollTop||0;
+ if(!chooseLanguage(code))return;
+ if(state.route!=='language'||!body||!list){render();return;}
+ const title=$('.top h1'),backButton=$('.top [data-act="back"]'),search=$('#language-search'),label=$('#language-label'),caption=$('#language-caption'),demo=$('.demo-mark'),navigation=$('.nav-shell');
+ if(title)title.textContent=tr('Язык');
+ if(backButton){backButton.setAttribute('aria-label',tr('Назад'));backButton.title=tr('Назад')}
+ if(search){search.placeholder=tr('Поиск языков');search.setAttribute('aria-label',tr('Поиск языков'))}
+ if(label)label.textContent=tr('Язык Zippy');
+ if(caption){caption.textContent=tr('Некоторые второстепенные тексты отображаются на английском.');caption.hidden=['ru','en'].includes(activeLocale())}
+ if(demo)demo.textContent=tr('Демонстрация · данные на устройстве');
+ for(const button of list.querySelectorAll('.language-row')){
+  const id=button.dataset.act.slice('language-set:'.length),native=languageName(id),local=languageName(id,activeLocale()),selected=zippyLanguage===id;
+  button.setAttribute('aria-pressed',String(selected));
+  const main=button.querySelector('b'),sub=button.querySelector('small'),radio=button.querySelector('.language-radio');
+  main.textContent=native;sub.textContent=local;sub.hidden=native===local;
+  radio.classList.toggle('selected',selected);radio.innerHTML=selected?ico('check'):'';
+ }
+ if(navigation)navigation.outerHTML=nav();
+ body.scrollTop=scroll;
+}
+function authLanguagePicker(){
+ return '<label class="auth-language">'+ico('globe')+'<select id="auth-language" aria-label="'+h(tr('Язык'))+'">'+ZIPPY_LANGUAGE_ORDER.map(code=>'<option value="'+h(code)+'" '+(zippyLanguage===code?'selected':'')+'>'+h(languageName(code))+'</option>').join('')+'</select></label>'
+}
+
+function subpage(r){switch(r){case'wallpapers':return{title:tr('Обои чата'),html:wallpaperPage()};case'appearance':return{title:tr('Оформление'),html:`${trMarkup("<div class=\"preview\"><span class=\"pmsg\">Привет! Как тебе новый Zippy?</span><span class=\"pmsg out\">Здорово, теперь всё по-новому ⚡</span><span class=\"pmsg\">На связи!</span></div>")}${group(tr('Цвет акцента'),`<div class="swatches">${['','#78a7ff','#86c6d9','#8cb85b','#ed91be','#ffad69'].map((c,i)=>`<button title="${[tr('Фиолетовый'),tr('Голубой'),tr('Бирюзовый'),tr('Зелёный'),tr('Розовый'),tr('Персиковый')][i]}" aria-label="${[tr('Фиолетовый'),tr('Голубой'),tr('Бирюзовый'),tr('Зелёный'),tr('Розовый'),tr('Персиковый')][i]}" data-act="accent:${c||'default'}" class="swatch ${(state.local.accent||'')===c?'sel':''}" style="background:${c||'#aa83ff'}">${(state.local.accent||'')===c?'✓':''}</button>`).join('')}</div>`)}${group(tr('Тема'),`<div class="theme-picker">${[['system',tr('Системная')],['light',tr('Светлая')],['dark',tr('Тёмная')]].map(([k,label])=>`<button class="${(state.local.theme||'dark')===k?'selected':''}" data-act="theme:${k}">${label}</button>`).join('')}</div>`+row('palette',tr('Обои чата'),'go:wallpapers',wallpaperName()))}${group(tr('Текст'),selectRow(tr('Размер сообщений'),'font',[['14',tr('Маленький')],['16',tr('Обычный')],['18',tr('Большой')],['20',tr('Очень большой')]],'16'))}`};case'privacy':return{title:tr('Конфиденциальность'),html:group(tr('Безопасность'),row('shield',tr('Чёрный список'),'blocks')+row('device',tr('Устройства'),'go:devices'))+group(tr('Видимость профиля'),selectRow(tr('Время захода'),'lastSeen',[['everyone',tr('Все')],['nobody',tr('Никто')]],'everyone',true))+`${trMarkup("<p class=\"caption\">Настройки, поддерживаемые сервером, сохраняются в аккаунте. Номер телефона не показывается в публичном профиле.</p>")}`};case'notifications':return{title:tr('Уведомления и звуки'),html:group(tr('Уведомления'),toggle(tr('Предпросмотр сообщений'),'notificationPreview',false,true)+toggle(tr('Звук уведомлений'),'notificationSound',true,true)+toggle(tr('Вибрация в приложении'),'vibration',false))+`${trMarkup("<p class=\"caption\">Системные push-уведомления пока не подключены.</p><button class=\"secondary danger\" data-act=\"reset-notifications\">Сбросить уведомления</button>")}`};case'folders':return{title:tr('Папки с чатами'),html:empty('folder',tr('Организуй переписку'),tr('Распредели чаты по своим папкам.'))+group(tr('Твои папки'),state.local.folders.map(f=>row('folder',f.name,'folder-edit:'+f.id,`${f.peers.length}`)).join('')+row('plus',tr('Создать папку'),'folder-new'))};case'calls':return{title:tr('Звонки'),html:empty('phone',tr('Звонков пока нет'),tr('Аудио- и видеозвонки пока не подключены.'))};case'devices':return{title:tr('Устройства'),html:group(tr('Текущий сеанс'),row('device',navigator.userAgent.includes('Android')?'Android':tr('Веб-браузер'),'noop',tr('Этот сеанс'),'green'))+trMarkup('<div id="devices"></div><button class="secondary danger" data-act="other-sessions">Завершить остальные сеансы</button>')};case'data':return{title:tr('Данные и память'),html:group(tr('Хранилище'),row('data',tr('Использование памяти'),'storage-usage')+row('trash',tr('Очистить кеш приложения'),'cache'))+trMarkup('<p class="caption">Очистка кеша не удаляет сообщения и аккаунт.</p>')};case'stickers':return{title:tr('Стикеры и эмодзи'),html:empty('smile',tr('Эмодзи доступны в чатах'),tr('Наборы стикеров пока не подключены.'),'tab:chats',tr('Открыть чаты'))};case'language':return{title:tr('Язык'),html:languagePage()};case'saved':return{title:tr('Избранное'),html:state.local.saved.length?group('',state.local.saved.map(x=>`<div class="row"><span class="label" style="white-space:pre-wrap;overflow-wrap:anywhere">${h(x)}</span></div>`).join('')):empty('star',tr('Пока ничего нет'),tr('Сохраняй сообщения через меню сообщения.'))};case'about':return{title:tr('О Zippy'),html:`<div class="empty"><img src="icon.svg" width="84" height="84" alt="Zippy"><h2>Zippy</h2><p>Zippy · Rebuild 1.3</p></div>`};case'staff':return{title:tr('Управление'),html:group(tr('Аккаунт'),`${trMarkup("<div class=\"row\"><span class=\"label\">Роль подтверждена сервером</span><span class=\"trail\">")}${h(state.user.role)}</span></div>`)+`<div id="staff"></div>`};default:return{title:'Zippy',html:empty('info',tr('Раздел ещё не готов'),tr('Вернись на главную.'))}}}
+function bindSettings(){document.querySelectorAll('[data-local],[data-pref]').forEach(x=>x.onchange=async()=>{let value=x.type==='checkbox'?x.checked:x.value;if(x.dataset.local){state.local[x.dataset.local]=value;saveLocal();applyTheme()}else{let k=x.dataset.pref,old=state.prefs[k];state.prefs[k]=value;if(!await savePrefs()){state.prefs[k]=old;render()}}})}
+async function savePrefs(){if(state.demo){state.local.demoPrefs=state.prefs;saveLocal();return true}try{let {error}=await state.client.from('zippy_privacy').upsert({user_id:state.user.id,settings:state.prefs,updated_at:new Date().toISOString()});if(error)throw error;toast(tr('Сохранено'));return true}catch{toast(tr('Не удалось сохранить настройки'));return false}}
+async function refreshPrefs(){if(state.demo){state.prefs=state.local.demoPrefs||{};return}const {data,error}=await state.client.from('zippy_privacy').select('settings').eq('user_id',state.user.id).maybeSingle();if(!error)state.prefs=data?.settings||{}}
+const demoPeople=[{id:'d1',display_name:'Алекс',username:'alex_demo'},{id:'d2',display_name:'Саша',username:'sasha_demo'},{id:'d3',display_name:'Команда Zippy',username:'zippy_demo'}];
+function demoStart(){state.demo=true;state.user={id:'demo',profile:{display_name:'Мой профиль',username:'demo'},role:'user',premium:false};readLocal();if(state.local.demoProfile)state.user.profile=state.local.demoProfile;state.local.demoMessages??=[{id:'m1',sender_id:'d1',recipient_id:'demo',body:'Привет! Проверяем новый дизайн?',created_at:new Date(Date.now()-60000).toISOString(),kind:'text'},{id:'m2',sender_id:'demo',recipient_id:'d1',body:'Да, всё готово ⚡',created_at:new Date().toISOString(),kind:'text'},{id:'m3',sender_id:'d2',recipient_id:'demo',body:'До встречи!',created_at:new Date(Date.now()-1800000).toISOString(),kind:'text'}];if(!state.local.demoInitialized){state.local.contacts=[...demoPeople];state.contacts=state.local.contacts;state.local.demoInitialized=true;saveLocal()}state.route='chats';state.stack=[];refreshPrefs();refreshInbox();render()}
+// Only explicitly configured providers may be shown.
+const OAUTH_LABELS=Object.freeze({'google':'Google','custom:yandex':'Яндекс ID'});
+let oauthPending=false,linkPending=false;
+const LINK_INTENT_KEY='zippy:oauth-link-intent';
+function linkIntent(){
+ try{
+  const v=JSON.parse(sessionStorage.getItem(LINK_INTENT_KEY)||'null');
+  return v&&typeof v.id==='string'&&Object.hasOwn(OAUTH_LABELS,v.provider)&&Number.isFinite(v.at)&&Date.now()-v.at>=0&&Date.now()-v.at<15*60*1000?v:null;
+ }catch{return null}
+}
+function clearLinkIntent(){try{sessionStorage.removeItem(LINK_INTENT_KEY)}catch{}}
+function setLinkIntent(id,provider){try{sessionStorage.setItem(LINK_INTENT_KEY,JSON.stringify({id,provider,at:Date.now()}))}catch{}}
+function userProviders(user){
+ return Array.isArray(user?.identities)?[...new Set(user.identities.map(i=>i?.provider).filter(p=>typeof p==='string'))]:[];
+}
+function canLinkProvider(provider){
+ return !!state.user&&!state.demo&&!state.user.blocked&&!linkPending&&!restoringSession&&window.ZIPPY_CONFIG?.oauthLinkEnabled===true&&enabledOAuthProviders().includes(provider)&&!state.user.providers?.includes(provider);
+}
+function loginMethods(){
+ if(isMaxMiniApp()){sheet(tr('Способы входа'),group('',row('shield','MAX','noop',tr('Подключён'))));return}
+ const connected=state.user?.providers||[];
+ const methods=[];
+ if(state.user?.phone)methods.push('<div class="row"><span class="tile green">'+ico('phone')+'</span><span class="label">'+h(tr('Номер телефона'))+'</span><span class="trail">'+h(tr('Подключён'))+'</span></div>');
+ if(state.user?.emailConfirmed)methods.push('<div class="row"><span class="tile">'+ico('user')+'</span><span class="label">'+h(tr('Электронная почта'))+'</span><span class="trail">'+h(tr('Подключён'))+'</span></div>');
+ for(const [provider,label] of Object.entries(OAUTH_LABELS))if(connected.includes(provider))methods.push('<div class="row"><span class="tile purple">'+ico('shield')+'</span><span class="label">'+h(label)+'</span><span class="trail">'+h(tr('Подключён'))+'</span></div>');
+ const available=enabledOAuthProviders().filter(canLinkProvider);
+ const choices=available.map(provider=>'<button class="row" data-act="link-provider:'+h(provider)+'"><span class="tile purple">'+ico('plus')+'</span><span class="label">'+h(OAUTH_LABELS[provider])+'</span><span class="accent">'+h(tr('Привязать'))+'</span></button>').join('');
+ sheet(tr('Способы входа'),(methods.length?group(tr('Подключённые способы'),methods.join('')):'')+(choices?group(tr('Добавить способ входа'),choices):(!state.demo?'<p class="caption">'+h(tr('Другие способы входа пока не подключены.'))+'</p>':''))+'<p class="caption">'+h(tr('Привязка сохраняет текущий профиль и переписки.'))+'</p>');
+}
+function linkProviderSheet(provider){
+ if(!canLinkProvider(provider))return;
+ const reauth=!!state.user.phone;
+ const s=sheet(OAUTH_LABELS[provider],'<p class="caption">'+h(tr('Подключи этот сервис к текущему аккаунту.'))+'</p><form id="link-form">'+(reauth?'<input type="password" name="password" placeholder="'+h(tr('Пароль'))+'" aria-label="'+h(tr('Пароль'))+'" autocomplete="current-password" required>':'')+'<button class="primary" type="submit">'+h(tr('Привязать'))+'</button><p class="error" role="status"></p></form>');
+ s.querySelector('form').onsubmit=async e=>{
+  e.preventDefault();
+  const b=e.currentTarget.querySelector('button'),status=e.currentTarget.querySelector('.error');
+  const password=reauth?String(new FormData(e.currentTarget).get('password')||''):'';
+  b.disabled=true;status.textContent='';
+  try{await startProviderLink(provider,password)}
+  catch{status.textContent=tr('Не удалось привязать способ входа. Проверь пароль и настройки подключения.');b.disabled=false}
+ };
+}
+async function startProviderLink(provider,password=''){
+ if(!canLinkProvider(provider)||!state.client)throw new Error('Unavailable');
+ const id=state.user.id,epoch=authEpoch,c=state.client,redirect=window.ZIPPY_CONFIG.oauthRedirect;
+ if(redirect!=='https://grishakov66.github.io/Zippy/')throw new Error('Invalid callback');
+ linkPending=true;
+ try{
+  // Reverify the current account and reauthenticate phone users. Never look up
+  // or select a profile using a phone supplied by an outside provider.
+  const verified=await c.auth.getUser(),u=verified.data?.user;
+  if(verified.error||!u||u.id!==id||epoch!==authEpoch||state.user?.id!==id||userProviders(u).includes(provider))throw new Error('Identity check failed');
+  if(u.phone){
+   if(!password)throw new Error('Password required');
+   const r=await c.auth.signInWithPassword({phone:normalizePhone(u.phone.startsWith('+')?u.phone:'+'+u.phone),password});
+   if(r.error||!r.data?.session||r.data.user?.id!==id||epoch!==authEpoch||state.user?.id!==id)throw new Error('Reauthentication failed');
+  }
+  setLinkIntent(id,provider);
+  const r=await c.auth.linkIdentity({provider,options:{redirectTo:redirect}});
+  if(r.error)throw r.error;
+ }catch(e){clearLinkIntent();linkPending=false;throw e}
+}
+
+function enabledOAuthProviders(){
+ const configured=window.ZIPPY_CONFIG?.oauthProviders;
+ return Array.isArray(configured)?[...new Set(configured)].filter(p=>Object.hasOwn(OAUTH_LABELS,p)):[];
+}
+function oauthButtons(){
+ if(state.authMode==='reset')return '';
+ const providers=enabledOAuthProviders();
+ if(!providers.length)return '';
+ return '<div class="oauth-options">'+providers.map(p=>'<button class="secondary oauth-button" type="button" data-act="oauth:'+h(p)+'" '+(restoringSession||oauthPending?'disabled':'')+'>'+h(tr('Войти'))+' · '+h(OAUTH_LABELS[p])+'</button>').join('')+'<p class="oauth-note">'+h(tr('Уже есть аккаунт? Войди по номеру и привяжи сервис в профиле.'))+'</p></div>';
+}
+async function startOAuth(provider){
+ if(state.user||restoringSession||oauthPending||state.authMode==='reset'||!state.client||!enabledOAuthProviders().includes(provider))return;
+ const status=$('#auth-status');
+ const redirect=window.ZIPPY_CONFIG.oauthRedirect;
+ if(redirect!=='https://grishakov66.github.io/Zippy/'){if(status)status.textContent=tr('Ошибка входа');return;}
+ oauthPending=true;
+ document.querySelectorAll('.auth button').forEach(b=>b.disabled=true);
+ if(status)status.textContent=tr('Подключение…');
+ try{
+  const result=await state.client.auth.signInWithOAuth({provider,options:{redirectTo:redirect}});
+  if(result.error)throw result.error;
+  // Supabase's browser client validates the provider callback and navigates to it.
+  // Never identify a user by their display name or an unverified phone number.
+ }catch{
+  oauthPending=false;
+  renderAuth(tr('Ошибка входа'));
+ }
+}
+// The MAX entry point is isolated from the standalone website and its stored sessions.
+const isMaxMiniApp = () => window.ZIPPY_CONFIG?.maxMiniAppMode === true;
+const maxInitData = () => typeof window.WebApp?.initData === 'string' && window.WebApp.initData.length <= 32000 ? window.WebApp.initData : '';
+let maxBusy=false,maxRegistration=false;
+// Before sending any MAX user data, check the deployed service with an empty availability request.
+async function checkMaxAvailability(){
+ if(!isMaxMiniApp()||window.ZIPPY_CONFIG?.maxAuthCheckServer!==true||!maxInitData()||typeof window.WebApp?.requestContact!=='function')return false;
+ try{
+  const endpoint=new URL('/functions/v1/max-auth',ZIPPY_CONFIG.url);
+  if(endpoint.protocol!=='https:')return false;
+  const r=await fetch(endpoint.href,{method:'POST',headers:{'Content-Type':'application/json',apikey:ZIPPY_CONFIG.publishableKey},body:JSON.stringify({action:'availability'}),cache:'no-store',credentials:'omit'});
+  window.ZIPPY_CONFIG.maxAuthEnabled=r.ok&&(await r.json()).status==='ready';
+ }catch{window.ZIPPY_CONFIG.maxAuthEnabled=false}
+ return window.ZIPPY_CONFIG.maxAuthEnabled===true;
+}
+const maxReady = () => isMaxMiniApp() && window.ZIPPY_CONFIG?.maxAuthEnabled === true && !!maxInitData() && typeof window.WebApp?.requestContact === 'function' && !!state.client;
+function renderMaxAuth(message=''){
+ const registration=maxRegistration,inside=!!maxInitData();
+ const username=String(window.ZIPPY_CONFIG?.maxBotUsername||'');
+ const botNote=!inside&&/^[A-Za-z0-9_]{3,80}$/.test(username)?'<p class="max-bot-note">@'+h(username)+'</p>':'';
+ const enabled=maxReady()&&!restoringSession&&!maxBusy;
+ root.innerHTML=`<main class="auth max-auth"><div class="title"><img class="max-brand" src="icon.svg" alt="Zippy"><h1>${h(tr(registration?'Создать аккаунт':'Привет, это Zippy'))}</h1><p>${h(tr(registration?'Подтверди свой номер телефона через MAX.':'Войди через свой аккаунт MAX.'))}</p></div><form id="max-auth-form">${registration?'<input name="name" autocomplete="name" maxlength="60" required placeholder="'+h(tr('Имя'))+'"><label class="max-consent"><input type="checkbox" name="consent" required><span>'+h(tr('Согласен на обработку номера телефона и идентификатора MAX для регистрации в этом мини-приложении.'))+'</span></label>':''}<button type="submit" class="primary max-button" ${enabled?'':'disabled'}>${h(tr(registration?'Передать номер телефона':'Войти через MAX'))}</button><div class="status" id="auth-status" role="status">${h(message||(!inside?tr('Открой Zippy в боте MAX.'):window.ZIPPY_CONFIG?.maxAuthEnabled!==true?tr('Авторизация MAX ещё не подключена.'):'') )}</div></form><p class="max-privacy">${ico('shield')}<span>${h(tr('Номер и идентификатор MAX нужны только для входа в это мини-приложение. Переписка не передаётся.'))}</span></p>${botNote}${authLanguagePicker()}</main>`;
+ const f=$('#max-auth-form');
+ if(f)f.onsubmit=async e=>{
+  e.preventDefault();
+  if(!maxReady()||maxBusy||restoringSession)return;
+  if(!maxRegistration){await runMaxAuth('login',null);return}
+  const fd=new FormData(e.currentTarget),displayName=String(fd.get('name')||'').trim();
+  if(!displayName||displayName.length>60||fd.get('consent')!=='on')return;
+  await runMaxAuth('register',{displayName,consent:true});
+ };
+ const lang=$('#auth-language');if(lang)lang.onchange=()=>{if(chooseLanguage(lang.value))renderMaxAuth()};
+}
+async function runMaxAuth(action,registration){
+ if(!maxReady()||maxBusy||restoringSession||state.user)return false;
+ maxBusy=true;
+ const status=$('#auth-status'),form=$('#max-auth-form');
+ if(form)form.querySelector('button').disabled=true;
+ if(status)status.textContent=tr('Подключение…');
+ const c=state.client,initData=maxInitData();
+ let failure='',automatic=action==='auto';
+ try{
+  const request={action:automatic?'login':action,initData};
+  if(action==='register'){
+   if(!registration||registration.consent!==true||typeof registration.displayName!=='string'||!registration.displayName.trim()||registration.displayName.length>60)throw Error('consent');
+   // The native contact prompt is invoked only from an explicit user's action.
+   const contact=await window.WebApp.requestContact();
+   if(!contact||typeof contact.phone!=='string'||typeof contact.authDate!=='string'||typeof contact.hash!=='string')throw Error('cancelled');
+   request.contact={phone:contact.phone,authDate:contact.authDate,hash:contact.hash};
+   request.displayName=registration.displayName.trim();
+   request.consent=true;
+  }
+  const endpoint=new URL('/functions/v1/max-auth',ZIPPY_CONFIG.url);
+  if(endpoint.protocol!=='https:')throw Error('disabled');
+  const response=await fetch(endpoint.href,{method:'POST',headers:{'Content-Type':'application/json',apikey:ZIPPY_CONFIG.publishableKey},body:JSON.stringify(request),cache:'no-store',credentials:'omit'});
+  if(!response.ok)throw Error('server');
+  const data=await response.json();
+  if(data.status==='needs_contact'&&action!=='register'){maxRegistration=true;return false}
+  if(data.status!=='authenticated'||typeof data.session?.access_token!=='string'||typeof data.session?.refresh_token!=='string'||typeof data.userId!=='string')throw Error('server');
+  const result=await c.auth.setSession({access_token:data.session.access_token,refresh_token:data.session.refresh_token});
+  const u=result.data?.user;
+  if(result.error||!u||u.id!==data.userId||u.app_metadata?.zippy_auth_method!=='max'){
+   await c.auth.signOut({scope:'local'});throw Error('session');
+  }
+  try{
+   if(!await openAccount())throw Error('session');
+  }catch{await c.auth.signOut({scope:'local'});throw Error('session')}
+  maxRegistration=false;
+  if(automatic)toast(tr('Вход выполнен автоматически'),2000,true);
+  return true;
+ }catch(err){
+  if(!automatic)failure=tr(err.message==='cancelled'?'Номер телефона не был передан.':'Не удалось войти через MAX. Попробуй ещё раз.');
+  return false;
+ }finally{maxBusy=false;if(!state.user)renderMaxAuth(failure)}
+}
+
+function renderAuth(message=''){if(isMaxMiniApp()){renderMaxAuth(message);return}const mode=state.authMode,reg=mode==='register',reset=mode==='reset';root.innerHTML=`<main class="auth"><div class="title"><img class="brand" src="icon.svg" alt="Zippy"><h1>${reg?tr('Создать аккаунт'):reset?tr('Восстановление'):tr('Привет, это Zippy')}</h1><p>${reg?tr('Зарегистрируй номер телефона.'):reset?tr('Для восстановления нужен доступ к номеру.'):tr('Войди, чтобы продолжить общение.')}</p></div><form id="auth-form">${reg?trMarkup('<input name="name" placeholder="Имя" autocomplete="name" required maxlength="60">'):''}${trMarkup("<input name=\"phone\" type=\"tel\" autocomplete=\"tel\" placeholder=\"+7 999 000-00-00\" required aria-label=\"Номер телефона\">")}${reset?'':'<input name="password" type="password" minlength="8" autocomplete="'+(reg?'new-password':'current-password')+trMarkup('" placeholder="Пароль" required>')}<button class="primary" type="submit">${reg?tr('Зарегистрироваться'):reset?tr('Отправить код'):tr('Войти')}</button><div class="status" id="auth-status" role="status">${h(message)}</div></form><div class="split"><button class="link" data-act="auth:${reg||reset?'login':'register'}">${reg||reset?tr('Вход'):tr('Регистрация')}</button>${!reg&&!reset?trMarkup('<button class="link" data-act="auth:reset">Забыл пароль?</button>'):''}</div></main>`;$('.auth').insertAdjacentHTML('beforeend',oauthButtons()+authLanguagePicker());$('#auth-form').onsubmit=authSubmit;$('#auth-form').querySelector('button').disabled=restoringSession;const lang=$('#auth-language');if(lang)lang.onchange=()=>{if(chooseLanguage(lang.value))renderAuth()}}
+function normalizePhone(raw){let s=String(raw).trim().replace(/[\s()-]/g,'');if(/^8\d{10}$/.test(s))s='+7'+s.slice(1);if(/^7\d{10}$/.test(s))s='+'+s;return /^\+[1-9]\d{7,14}$/.test(s)?s:null}
+async function authSubmit(e){e.preventDefault();if(restoringSession||oauthPending)return;const f=e.currentTarget,fd=new FormData(f),phone=normalizePhone(fd.get('phone')),status=$('#auth-status'),b=f.querySelector('button');if(!phone){status.textContent=tr('Укажи номер с кодом страны.');return}if(!state.client){status.textContent=tr('Не удалось подключиться к серверу. Проверь интернет.');return}b.disabled=true;status.textContent=tr('Подключение…');try{let c=state.client,mode=state.authMode;if(mode==='reset'){let r=await c.auth.signInWithOtp({phone,options:{shouldCreateUser:false}});if(r.error)throw r.error;await otpFlow(phone,true);return}let r=mode==='register'?await c.auth.signUp({phone,password:fd.get('password'),options:{data:{display_name:fd.get('name')}}}):await c.auth.signInWithPassword({phone,password:fd.get('password')});if(r.error)throw r.error;if(mode==='register'){if(r.data.session){await c.auth.signOut();throw new Error(tr('Для регистрации нужно SMS-подтверждение на сервере.'))}await otpFlow(phone,false);return}if(!r.data.session)throw new Error(tr('Номер не подтверждён.'));await openAccount()}catch(err){status.textContent=/invalid login credentials/i.test(err.message)?tr('Неверный номер или пароль.'):/fetch|network/i.test(err.message)?tr('Нет соединения с сервером.'):err.message||tr('Ошибка входа')}finally{b.disabled=false}}
+async function otpFlow(phone,reset){const s=sheet(tr('Подтверждение номера'),`${trMarkup("<form id=\"otp-form\"><p class=\"muted\">Введи код из SMS.</p><input name=\"otp\" inputmode=\"numeric\" autocomplete=\"one-time-code\" placeholder=\"Код подтверждения\" required>")}${reset?trMarkup('<input name="password" type="password" minlength="8" autocomplete="new-password" placeholder="Новый пароль" required>'):''}<label class="muted">${reset?'':trMarkup('<input type="checkbox" required name="consent"> Я согласен на обработку данных для создания аккаунта.')}${trMarkup("</label><button class=\"primary\">Подтвердить</button><div class=\"error\" id=\"otp-error\"></div></form>")}`);s.querySelector('form').onsubmit=async e=>{e.preventDefault();let fd=new FormData(e.target),b=e.target.querySelector('button');b.disabled=true;try{let c=state.client,r=await c.auth.verifyOtp({phone,token:String(fd.get('otp')).trim(),type:'sms'});if(r.error)throw r.error;r=reset?await c.auth.updateUser({password:fd.get('password')}):await c.auth.updateUser({data:{privacy_accepted_at:new Date().toISOString(),privacy_version:'1'}});if(r.error){await c.auth.signOut();throw r.error}closeSheet();await openAccount()}catch(err){s.querySelector('#otp-error').textContent=err.message||tr('Не удалось подтвердить номер')}finally{b.disabled=false}}}
+async function openAccount(savedSession=null){
+ if(sessionLoading)return false;
+ sessionLoading=true;
+ const epoch=authEpoch,c=state.client;
+ try{
+  // Data requests can run concurrently with server authentication; nothing is
+  // shown until the user, role, block status and profile have all been verified.
+  const userCheck=c.auth.getUser();
+  const id=savedSession?.user?.id||(await userCheck).data?.user?.id;
+  if(!id){const result=await userCheck;throw result.error||new Error(tr('Нет активного аккаунта'))}
+  const [verified,role,profile,prefs]=await Promise.all([
+   userCheck,
+   c.from('zippy_roles').select('role,blocked,premium,verified').eq('user_id',id).single(),
+   c.from('zippy_profiles').select('*').eq('id',id).single(),
+   c.from('zippy_privacy').select('settings').eq('user_id',id).maybeSingle()
+  ]);
+  if(epoch!==authEpoch)return false;
+  if(verified.error||!verified.data.user||verified.data.user.id!==id)throw verified.error||new Error(tr('Нет активного аккаунта'));
+  if(role.error||profile.error)throw role.error||profile.error;
+  if(role.data.blocked){await c.auth.signOut();throw new Error(tr('Аккаунт заблокирован.'))}
+  const u=verified.data.user;
+  if(isMaxMiniApp()&&u.app_metadata?.zippy_auth_method!=='max')throw new Error('max_session_required');
+  const intent=savedSession?linkIntent():null;
+  if(intent){clearLinkIntent();if(intent.id!==u.id){await c.auth.signOut({scope:'local'});throw new Error(tr('Не удалось привязать способ входа.'))}}
+  const providers=userProviders(u);
+  state.user={id:u.id,phone:u.phone,providers,emailConfirmed:!isMaxMiniApp()&&!!u.email_confirmed_at,profile:profile.data,...role.data};state.demo=false;
+  state.prefs=prefs.error?{}:prefs.data?.settings||{};
+  readLocal();try{let old=JSON.parse(localStorage.getItem('zippy-account:'+u.id+':zippy_fixed_v01')||'{}');let contacts=old.contacts?.personal||[];if(!state.local.migrated){for(const x of contacts)if(x.serverId&&!state.contacts.some(p=>p.id===x.serverId))state.contacts.push({id:x.serverId,display_name:x.name,username:x.username});state.local.migrated=true;saveLocal()}}catch{}
+  state.route='chats';state.stack=[];state.filter='all';
+  render();
+  if(intent)toast(tr(providers.includes(intent.provider)?'Способ входа привязан':'Не удалось привязать способ входа.'),2000,true);
+  else if(savedSession)toast(tr('Вход выполнен автоматически'),2000,true);
+  refreshInbox();refreshRooms();beat();return true;
+ }finally{sessionLoading=false}
+}
+async function initialize(){
+ restoringSession=true;renderAuth();let failure='';
+ try{
+  if(window.supabase&&window.ZIPPY_CONFIG){
+   state.client=window.supabase.createClient(ZIPPY_CONFIG.url,ZIPPY_CONFIG.publishableKey,{auth:{persistSession:!isMaxMiniApp(),autoRefreshToken:true,detectSessionInUrl:!isMaxMiniApp(),flowType:'pkce',...(isMaxMiniApp()?{storageKey:'zippy-max-session'}:{})}});
+   state.client.auth.onAuthStateChange(event=>{
+    if(event==='SIGNED_OUT'&&!state.demo){
+     authEpoch++;clearToast();clearLinkIntent();linkPending=false;
+     if(state.user){state.user=null;state.inbox=[];state.rooms=[];state.contacts=[];state.local={};state.prefs={};closeSheet();renderAuth()}
+    }
+   });
+   const epoch=authEpoch,r=await state.client.auth.getSession();
+   if(r.error)throw r.error;
+   if(!isMaxMiniApp()&&epoch===authEpoch&&r.data.session&&!state.demo)await openAccount(r.data.session);
+  }
+ }catch(err){if(!state.user)failure=tr('Не удалось восстановить сеанс. Войди снова.')}
+ finally{
+  restoringSession=false;
+  if(!state.user){const f=$('#auth-form');if(f)f.querySelector('button').disabled=false;document.querySelectorAll('.oauth-button').forEach(b=>b.disabled=false);if(failure){const status=$('#auth-status');if(status)status.textContent=failure}}
+ }
+ if(isMaxMiniApp()&&!state.user){if(window.ZIPPY_CONFIG?.maxAuthCheckServer===true)await checkMaxAvailability();renderMaxAuth(failure);if(maxReady())await runMaxAuth('auto',null)}
+ clearInterval(refreshTimer);refreshTimer=setInterval(()=>{if(!state.user)return;if(state.route==='chat'||state.route==='roomchat')loadMessages();else if(['chats','search'].includes(state.route))refreshInbox()},4000);setInterval(beat,30000)
+}
+async function beat(){if(!state.user||state.demo||document.hidden)return;try{let c=state.client;await c.from('zippy_presence').upsert({user_id:state.user.id,last_seen:new Date().toISOString()});let {data,error}=await c.from('zippy_roles').select('role,blocked,premium,verified').eq('user_id',state.user.id).single();if(!error&&data){if(data.blocked){await c.auth.signOut();return}Object.assign(state.user,data)}}catch{}}
+// Refresh cached contacts as well as chat participants; server identities always win.
+async function refreshInbox(){
+ if(!state.user||state.busy)return;state.busy=true;const u=state.user.id;
+ try{
+  let data,people;
+  if(state.demo){data=[...state.local.demoMessages].sort((a,b)=>Date.parse(b.created_at)-Date.parse(a.created_at));people=demoPeople}
+  else{
+   const r=await state.client.from('zippy_messages').select('sender_id,recipient_id,body,created_at').or('sender_id.eq.'+u+',recipient_id.eq.'+u).order('created_at',{ascending:false}).limit(500);
+   if(r.error)throw r.error;data=r.data;
+   const ids=[...new Set([...state.contacts.map(p=>p.id),...data.map(m=>m.sender_id===u?m.recipient_id:m.sender_id)])].filter(Boolean);
+   const batches=[];for(let i=0;i<ids.length;i+=100)batches.push(ids.slice(i,i+100));
+   const profiles=await Promise.all(batches.map(batch=>state.client.from('zippy_profiles').select('id,display_name,username,avatar_url').in('id',batch)));
+   const failed=profiles.find(r=>r.error);if(failed)throw failed.error;
+   people=profiles.flatMap(r=>r.data||[]);
+  }
+  if(state.user?.id!==u)return;
+  const byId=new Map(people.map(p=>[p.id,p]));
+  const updated=state.contacts.map(p=>({...p,...byId.get(p.id)}));
+  const contactChanged=JSON.stringify(updated)!==JSON.stringify(state.contacts);
+  if(contactChanged){state.contacts=updated;state.local.contacts=updated;saveLocal()}
+  const latest=new Map();for(const x of data){const id=x.sender_id===u?x.recipient_id:x.sender_id;if(!latest.has(id))latest.set(id,x)}
+  const next=Array.from(latest).map(([id,last])=>({...state.contacts.find(x=>x.id===id),...byId.get(id),id,last}));
+  if(contactChanged||JSON.stringify(next)!==JSON.stringify(state.inbox)){state.inbox=next;renderList()}
+ }catch{if(state.route==='chats'&&!state.inbox.length&&$('#list'))$('#list').innerHTML=empty('info',tr('Не удалось загрузить чаты'),tr('Проверь подключение к интернету.'),'refresh',tr('Повторить'))}
+ finally{state.busy=false}
+}
+async function refreshRooms(){if(!state.user||state.demo)return;try{let {data,error}=await state.client.from('zippy_rooms').select('*').order('created_at',{ascending:false});if(!error){if(JSON.stringify(state.rooms)!==JSON.stringify(data)){state.rooms=data;renderList()}}}catch{}}
+function usernamePattern(value){return String(value).trim().replace(/^@/,'').replace(/[_%\\]/g,'\\$&')}
+function contactSheet(){let s=sheet(tr('Новый контакт'),`${trMarkup("<div class=\"tabs mode-tabs\"><button class=\"tab active\" data-mode=\"username\">Имя пользователя</button><button class=\"tab\" data-mode=\"phone\">Телефон</button></div><form id=\"find-account\"><input id=\"account-query\" placeholder=\"Имя пользователя\" autocomplete=\"off\" required><button class=\"primary\">Найти</button></form><p class=\"caption\">Поиск только среди зарегистрированных аккаунтов Zippy.</p><div id=\"account-result\"></div>")}`);let mode='username';s.querySelectorAll('[data-mode]').forEach(x=>x.onclick=()=>{mode=x.dataset.mode;s.querySelectorAll('[data-mode]').forEach(b=>b.classList.toggle('active',b===x));s.querySelector('#account-query').placeholder=mode==='username'?tr('Имя пользователя'):tr('Номер с кодом страны');s.querySelector('#account-query').value='';s.querySelector('#account-result').textContent=''});s.querySelector('form').onsubmit=async e=>{e.preventDefault();let val=s.querySelector('#account-query').value.trim(),res=s.querySelector('#account-result');res.textContent=tr('Поиск…');try{let p;if(state.demo){p=mode==='username'?demoPeople.find(x=>x.username===val.replace(/^@/,'')):null}else{let c=state.client,r;if(mode==='username'){if(!/^[a-zA-Z0-9_]{3,32}$/.test(val.replace(/^@/,''))){res.textContent=tr('Введи точное имя пользователя.');return}r=await c.from('zippy_profiles').select('id,display_name,username').ilike('username',usernamePattern(val)).maybeSingle();p=r.data}else{let ph=normalizePhone(val);if(!ph){res.textContent=tr('Введи номер с кодом страны.');return}r=await c.rpc('zippy_find_phone',{p_phone:ph});p=Array.isArray(r.data)?r.data[0]:r.data}if(r.error)throw r.error}if(!p||p.id===state.user.id){res.textContent=tr('Доступный аккаунт не найден.');return}res.innerHTML=personRow(p,p.username?'@'+p.username:tr('Найден аккаунт'),'',`found`);res.querySelector('button').onclick=()=>{addContact(p);closeSheet();openChat(p)}}catch{res.textContent=tr('Не удалось выполнить поиск.')}}}
+function addContact(p){if(!state.contacts.some(x=>x.id===p.id)){state.contacts.push({id:p.id,display_name:name(p),username:p.username,avatar_url:p.avatar_url});state.local.contacts=state.contacts;saveLocal()}}
+function newSheet(){sheet(tr('Новое сообщение'),group('',row('plus',tr('Новый контакт'),'contact')+row('group',tr('Новая группа'),'create:group')+row('channel',tr('Новый канал'),'create:channel'))+(state.contacts.length?`${trMarkup("<div class=\"section-label\">Контакты Zippy</div>")}${state.contacts.map(p=>personRow(p)).join('')}`:empty('users',tr('Контактов пока нет'),tr('Найди пользователя по имени или телефону.'),'contact',tr('Найти'))))}
+function openChat(p){if(!p)return;closeSheet();state.stack.push(state.route);state.route='chat';state.peer=p;state.room=null;state.msgs=[];state.reply=null;state.blocked=false;state.reactions=[];state.receipts=[];renderChat();loadMessages();checkBlock();loadPresence()}
+function openRoom(r){if(!r)return;closeSheet();state.stack.push(state.route);state.route='roomchat';state.room=r;state.peer=null;state.msgs=[];state.reply=null;renderChat();loadMessages()}
+// Compact title capsule, with separate actions pinned to the opposite edge.
+function conversationHeader(title,portrait,subtitle='',action='',actions=''){
+ const label='<span class="chat-info"><b dir="auto">'+h(title)+'</b>'+(subtitle?'<small id="presence" dir="auto">'+h(subtitle)+'</small>':'')+'</span>';
+ const capsule=action?'<button class="conversation-title" data-act="'+h(action)+'">'+portrait+label+'</button>':'<div class="conversation-title saved-title">'+portrait+'<h1 dir="auto">'+h(title)+'</h1></div>';
+ return '<header class="chat-top conversation-top">'+btn('back','back',tr('Назад'),'conversation-back')+capsule+(actions?'<div class="conversation-actions">'+actions+'</div>':'')+'</header>'
+}
+function savedSearch(){
+ const panel=sheet(tr('Поиск в переписке'),'<label class="search">'+ico('search')+'<input id="saved-search" type="search" autocomplete="off" placeholder="'+h(tr('Текст сообщения'))+'" aria-label="'+h(tr('Поиск'))+'"></label><div id="saved-results"></div>');
+ const input=panel.querySelector('#saved-search'),results=panel.querySelector('#saved-results');
+ function update(){const q=input.value.trim().toLocaleLowerCase(),items=state.local.saved.filter(x=>String(x).toLocaleLowerCase().includes(q));results.innerHTML=items.length?group('',items.map(x=>'<div class="row"><span class="label" style="white-space:pre-wrap;overflow-wrap:anywhere">'+h(x)+'</span></div>').join('')):'<p class="caption">'+h(tr('Нет совпадений'))+'</p>'}
+ input.oninput=update;update()
+}
+// Saved messages retain their existing account-specific local storage format.
+// Notes written here are not sent to another user or to a backend.
+function persistSaved(next){
+ const previous=state.local.saved;
+ state.local.saved=next;
+ try{localStorage.setItem(storageKey(),JSON.stringify(state.local));return true}
+ catch{state.local.saved=previous;toast(tr('Не удалось сохранить на устройстве'));return false}
+}
+function appendSavedText(body){return persistSaved([...state.local.saved,body])}
+function drawSavedChat(scroll=false){
+ const history=$('#saved-history');if(!history)return;
+ const items=state.local.saved;
+ history.innerHTML=items.length?items.map((body,index)=>'<button type="button" class="msg me saved-note" data-act="saved-message:'+index+'" dir="auto">'+h(body)+'</button>').join(''):
+ '<div class="saved-empty-card"><div class="saved-empty-icon">'+ico('chat')+'</div><h3>'+h(tr('Здесь пока нет сообщений'))+'</h3><p>'+h(tr('Отправь первое сообщение.'))+'</p></div>';
+ if(scroll)history.scrollTop=history.scrollHeight;
+}
+function renderSavedChat(){
+ const header=conversationHeader(tr('Избранное'),'<span class="avatar small saved-avatar">'+ico('star')+'</span>','','',btn('search','saved-search',tr('Поиск в переписке'),'flat')+btn('more','saved-options',tr('Меню'),'flat'));
+ root.innerHTML='<div class="app">'+(state.demo?trMarkup('<div class="demo-mark">Демонстрация · данные на устройстве</div>'):'')+'<div class="chat-screen saved-conversation">'+header+
+ '<div class="history saved-history" id="saved-history" role="log" aria-live="polite"></div><div id="emoji-panel" hidden class="emoji-panel">'+['😀','😂','😍','❤️','👍','🔥','👏','🎉','😎','🤔','😢','😮','⚡','✨','🎈','💙'].map(e=>'<button type="button" data-act="emoji:'+h(e)+'">'+e+'</button>').join('')+'</div>'+
+ '<form class="composer saved-composer" id="composer">'+btn('clip','attach',tr('Вложения'))+'<div class="compose-field"><textarea id="message" placeholder="'+h(tr('Сообщение'))+'" aria-label="'+h(tr('Сообщение'))+'" rows="1" maxlength="6000" dir="auto"></textarea>'+btn('smile','emoji-panel',tr('Эмодзи'),'flat')+'</div><button class="round send" id="send-btn" type="button" data-act="mic" aria-label="'+h(tr('Голосовое сообщение'))+'">'+ico('mic')+'</button></form></div></div>';
+ drawSavedChat(true);
+ const form=$('#composer'),input=$('#message'),send=$('#send-btn');
+ input.oninput=()=>{
+  input.style.height='auto';input.style.height=Math.min(120,input.scrollHeight)+'px';
+  const filled=!!input.value.trim();send.type=filled?'submit':'button';send.dataset.act=filled?'':'mic';send.setAttribute('aria-label',filled?tr('Отправить'):tr('Голосовое сообщение'));send.innerHTML=ico(filled?'send':'mic');
+ };
+ form.onsubmit=e=>{
+  e.preventDefault();if(state.route!=='saved'||!state.user)return;const body=input.value.trim();
+  if(!body||body.length>6000)return;
+  if(appendSavedText(body)){input.value='';input.oninput();drawSavedChat(true)}
+ };
+ input.onkeydown=e=>{if(e.key==='Enter'&&(e.ctrlKey||e.metaKey)&&!e.isComposing){e.preventDefault();form.requestSubmit()}};
+}
+function savedMessageMenu(index){
+ if(!Number.isInteger(index)||index<0||index>=state.local.saved.length)return;
+ const body=state.local.saved[index];
+ sheet(tr('Действия с сообщением'),'<div class="preview" style="white-space:pre-wrap;overflow-wrap:anywhere">'+h(body)+'</div>'+group('',row('copy',tr('Копировать'),'saved-copy:'+index)+row('trash',tr('Удалить'),'saved-delete:'+index)))
+}
+function renderChat(){let p=state.peer,r=state.room,room=state.route==='roomchat';if(!p&&!r){back();return}const title=room?r.title:name(p),known=room||state.contacts.some(x=>x.id===p.id);root.innerHTML=`<div class="app">${state.demo?trMarkup('<div class="demo-mark">Демонстрация · данные на устройстве</div>'):''}<div class="chat-screen">${conversationHeader(title,room?`<span class="avatar small">${ico(r.kind==='channel'?'channel':'group')}</span>`:avatar(p,'small'),room?(r.kind==='channel'?tr('Канал'):tr('Группа')):tr('Статус скрыт'),'peer-info',btn('search','chat-search',tr('Поиск в переписке'),'flat')+btn('more','peer-menu',tr('Меню'),'flat'))}${!known?trMarkup('<div class="notice" id="unknown">Пользователя нет в контактах.<div class="actions"><button class="text-button danger" data-act="block">Заблокировать</button><button class="text-button" data-act="add-contact">Добавить</button></div></div>'):''}<div class="history" id="history"></div><div id="reply"></div><div id="emoji-panel" hidden class="emoji-panel">${['😀','😂','😍','❤️','👍','🔥','👏','🎉','😎','🤔','😢','😮','⚡','✨','🎈','💙'].map(e=>`<button data-act="emoji:${e}">${e}</button>`).join('')}</div>${room&&r.kind==='channel'&&r.owner_id!==state.user.id?trMarkup('<div class="notice">Только администратор канала может публиковать сообщения</div>'):`<form class="composer" id="composer">${btn('clip','attach',tr('Вложения'))}${trMarkup("<div class=\"compose-field\"><textarea id=\"message\" placeholder=\"Сообщение\" aria-label=\"Сообщение\" rows=\"1\" maxlength=\"6000\"></textarea>")}${btn('smile','emoji-panel',tr('Эмодзи'),'flat')}${trMarkup("</div><button class=\"round send\" id=\"send-btn\" type=\"button\" data-act=\"mic\" aria-label=\"Голосовое сообщение\">")}${ico('mic')}</button></form>`}</div></div>`;drawMessages(true);const f=$('#composer');if(f){const inp=$('#message');f.onsubmit=sendMessage;inp.oninput=()=>{inp.style.height='auto';inp.style.height=Math.min(120,inp.scrollHeight)+'px';const b=$('#send-btn');let filled=!!inp.value.trim();b.type=filled?'submit':'button';b.dataset.act=filled?'':'mic';b.setAttribute('aria-label',filled?tr('Отправить'):tr('Голосовое сообщение'));b.innerHTML=ico(filled?'send':'mic');if(!room&&!state.demo&&filled){clearTimeout(typingTimer);const c=state.client,to=p.id,from=state.user.id;typingTimer=setTimeout(()=>c.from('zippy_typing').upsert({sender_id:from,recipient_id:to,expires_at:new Date(Date.now()+7000).toISOString()}).then(()=>{}),250)}};inp.onkeydown=e=>{if(e.key==='Enter'&&(e.ctrlKey||e.metaKey)){e.preventDefault();f.requestSubmit()}}}}
+function drawMessages(scroll=false){let el=$('#history');if(!el)return;let near=el.scrollHeight-el.scrollTop-el.clientHeight<100,old=el.scrollTop;let messages=state.msgs,current='';if(!messages.length){el.innerHTML=`<div class="spacer"></div>${empty('chat',tr('Здесь пока нет сообщений'),tr('Отправь первое сообщение.'))}<div class="spacer"></div>`;return}el.innerHTML=messages.map(m=>{let my=m.sender_id===state.user.id,d=date(m.created_at),section=d===current?'':`<div class="date">${h(d)}</div>`;current=d;let q=messages.find(x=>x.id===m.reply_to),rr=state.reactions.filter(x=>x.message_id===m.id),read=state.receipts.includes(m.id);return `${section}<button class="msg ${my?'me':''}" data-message="${h(m.id)}" data-act="message:${h(m.id)}">${q?`<div class="quote">${h(q.body)}</div>`:''}${state.room&&!my?`<b style="display:block;font-size:12px;color:var(--accent)">${h(m.sender_name||tr('Участник'))}</b>`:''}${m.kind==='forward'?trMarkup('<small>Переслано</small>\n'):''}${h(m.body)}${rr.length?`<div class="reactions">${h(rr.map(x=>x.emoji).join(' '))}</div>`:''}<footer>${h(time(m.created_at))}${my&&!state.room?`<span style="color:${read?'#8ed0ff':'inherit'}">${read?'✓✓':'✓'}</span>`:''}</footer></button>`}).join('');el.scrollTop=scroll||near?el.scrollHeight:old}
+async function loadMessages(){let p=state.peer,r=state.room,u=state.user?.id;if(!u||(!p&&!r))return;let id=p?.id||r?.id;try{let data,rx=[],receipts=[];if(state.demo){data=state.local.demoMessages.filter(m=>p?(m.sender_id===u&&m.recipient_id===p.id)||(m.sender_id===p.id&&m.recipient_id===u):m.room_id===r.id);rx=state.local.demoReactions||[]}else if(r){let x=await state.client.from('zippy_room_posts').select('*').eq('room_id',r.id).order('created_at',{ascending:false}).limit(100);if(x.error)throw x.error;data=x.data.reverse();let ids=[...new Set(data.map(x=>x.sender_id))];if(ids.length){let {data:ps}=await state.client.from('zippy_profiles').select('id,display_name,username').in('id',ids);data=data.map(x=>({...x,sender_name:name(ps?.find(y=>y.id===x.sender_id))}))}}else{let c=state.client,x=await c.from('zippy_messages').select('id,sender_id,recipient_id,body,created_at,reply_to,kind').or('and(sender_id.eq.'+u+',recipient_id.eq.'+p.id+'),and(sender_id.eq.'+p.id+',recipient_id.eq.'+u+')').order('created_at',{ascending:false}).limit(100);if(x.error)throw x.error;data=x.data.reverse();if(data.length){let ids=data.map(m=>m.id),[rr,re]=await Promise.all([c.from('zippy_reactions').select('message_id,emoji,user_id').in('message_id',ids),c.from('zippy_receipts').select('message_id').in('message_id',ids)]);rx=rr.data||[];receipts=(re.data||[]).map(x=>x.message_id);let unseen=data.filter(x=>x.recipient_id===u&&!receipts.includes(x.id));if(unseen.length)await c.from('zippy_receipts').upsert(unseen.map(x=>({message_id:x.id})),{onConflict:'message_id',ignoreDuplicates:true})}}if((state.peer?.id||state.room?.id)!==id||state.user?.id!==u)return;let sig=JSON.stringify([data,rx,receipts]);if(sig!==JSON.stringify([state.msgs,state.reactions,state.receipts])){state.msgs=data;state.reactions=rx;state.receipts=receipts;drawMessages()}if(p)loadPresence()}catch{if(!state.msgs.length&&$('#history'))$('#history').innerHTML=empty('info',tr('Не удалось загрузить переписку'),tr('Попробуй снова.'),'refresh-chat',tr('Повторить'))}}
+async function loadPresence(){if(!state.peer||state.demo)return;try{let p=state.peer.id,u=state.user.id,c=state.client,[res,typing]=await Promise.all([c.rpc('zippy_presence_status',{target:p}),c.from('zippy_typing').select('expires_at').eq('sender_id',p).eq('recipient_id',u).gt('expires_at',new Date().toISOString()).maybeSingle()]);if(state.peer?.id!==p||!$('#presence'))return;let x=Array.isArray(res.data)?res.data[0]:res.data;let dt=x?.last_seen??(typeof x==='string'?x:null),d=dt?new Date(dt):null;$('#presence').textContent=typing.data?tr('печатает…'):d&&!isNaN(+d)?Date.now()-+d<60000?tr('в сети'):tr('был(а) ')+time(dt):tr('Статус скрыт')}catch{}}
+async function checkBlock(){if(!state.peer||state.demo)return;let id=state.peer.id;let {data}=await state.client.from('zippy_blocks').select('blocked_id').eq('owner_id',state.user.id).eq('blocked_id',id).maybeSingle();if(state.peer?.id===id){state.blocked=!!data;if(state.blocked&&$('#message')){$('#message').disabled=true;$('#message').placeholder=tr('Пользователь заблокирован')}}}
+async function sendMessage(e){e.preventDefault();const inp=$('#message'),body=inp?.value.trim();if(!body||state.blocked||!state.user)return;let u=state.user.id,p=state.peer,r=state.room,reply=state.reply?.id||null,b=$('#send-btn');if(b.disabled)return;b.disabled=true;try{let m={sender_id:u,body,created_at:new Date().toISOString(),reply_to:reply,kind:'text'};if(state.demo){m.id=crypto.randomUUID?.()||String(Date.now());if(r)m.room_id=r.id;else m.recipient_id=p.id;state.local.demoMessages.push(m);saveLocal()}else{let result=r?await state.client.from('zippy_room_posts').insert({room_id:r.id,body}):await state.client.from('zippy_messages').insert({sender_id:u,recipient_id:p.id,body,kind:'text',reply_to:reply});if(result.error)throw result.error;if(p)await state.client.from('zippy_typing').delete().eq('sender_id',u).eq('recipient_id',p.id)}if(inp.isConnected){inp.value='';inp.dispatchEvent(new Event('input'));state.reply=null;$('#reply').innerHTML='';await loadMessages();let el=$('#history');if(el)el.scrollTop=el.scrollHeight}}catch{toast(tr('Не удалось отправить сообщение'))}finally{b.disabled=false}}
+function replyTo(m){state.reply=m;let el=$('#reply');if(el)el.innerHTML=`${trMarkup("<div class=\"notice\" style=\"display:flex;align-items:center;text-align:left;gap:12px\"><div class=\"reply\" style=\"flex:1;margin:0\">Ответ: ")}${h(m.body)}</div>${btn('close','cancel-reply',tr('Отменить ответ'),'flat')}</div>`;$('#message')?.focus()}
+function messageMenu(m){if(!m)return;let own=m.sender_id===state.user.id;const s=sheet(tr('Действия с сообщением'),`<div class="react">${['👍','❤️','😂','🔥','😮','😢'].map(e=>`<button data-react="${e}">${e}</button>`).join('')}</div><div class="preview" style="white-space:pre-wrap;overflow-wrap:anywhere">${h(m.body)}</div>${group('',row('reply',tr('Ответить'),'reply:'+m.id)+row('copy',tr('Копировать'),'copy:'+m.id)+row('star',tr('В избранное'),'save:'+m.id)+(!state.room?row('share',tr('Переслать'),'forward:'+m.id):'')+(own&&!state.room?row('edit',tr('Редактировать'),'edit-msg:'+m.id)+row('trash',tr('Удалить у всех'),'delete-msg:'+m.id):''))}`);s.querySelectorAll('[data-react]').forEach(b=>b.onclick=async()=>{if(state.room){toast(tr('Реакции в группах пока не подключены'));return}closeSheet();let emoji=b.dataset.react;try{if(state.demo){let a=state.local.demoReactions??=[];let old=a.find(x=>x.message_id===m.id&&x.user_id===state.user.id);state.local.demoReactions=a.filter(x=>x!==old);if(old?.emoji!==emoji)state.local.demoReactions.push({message_id:m.id,user_id:state.user.id,emoji});saveLocal()}else{let c=state.client,u=state.user.id,old=state.reactions.find(x=>x.message_id===m.id&&x.user_id===u);let re=old?.emoji===emoji?await c.from('zippy_reactions').delete().eq('message_id',m.id).eq('user_id',u):await c.from('zippy_reactions').upsert({message_id:m.id,user_id:u,emoji});if(re.error)throw re.error}loadMessages()}catch{toast(tr('Не удалось добавить реакцию'))}})}
+function statusEdit(){let sp=sheet(tr('Статус'),`${trMarkup("<form><input name=\"status\" maxlength=\"40\" placeholder=\"Например: На связи\" value=\"")}${h(state.local.profileStatus||'')}${trMarkup("\"><p class=\"caption\">Статус пока сохраняется только на этом устройстве.</p><button class=\"primary\">Сохранить</button><button class=\"secondary\" type=\"button\" data-act=\"status-clear\">Убрать статус</button></form>")}`);sp.querySelector('form').onsubmit=e=>{e.preventDefault();state.local.profileStatus=String(new FormData(e.target).get('status')||'').trim();saveLocal();closeSheet();render()}}
+function avatarEdit(){let sp=sheet(tr('Фото профиля'),`<div class="avatar-picker-preview">${avatar(state.user.profile,'big gold')}${trMarkup("</div><form><label class=\"field-label\">Выбрать изображение</label><input id=\"profile-photo\" type=\"file\" accept=\"image/png,image/jpeg,image/webp\" required><p class=\"caption\">Новое фото пока видно только на этом устройстве.</p><button class=\"primary\">Сохранить</button><button class=\"secondary\" type=\"button\" data-act=\"photo-clear\">Удалить локальное фото</button><div class=\"error\"></div></form>")}`);sp.querySelector('form').onsubmit=async e=>{e.preventDefault();let file=sp.querySelector('#profile-photo').files[0],err=sp.querySelector('.error');if(!file||!['image/png','image/jpeg','image/webp'].includes(file.type)||file.size>10*1024*1024){err.textContent=tr('Выбери PNG, JPEG или WebP до 10 МБ.');return}try{let bitmap=await createImageBitmap(file),size=384,canvas=document.createElement('canvas');canvas.width=canvas.height=size;let ctx=canvas.getContext('2d'),side=Math.min(bitmap.width,bitmap.height);ctx.drawImage(bitmap,(bitmap.width-side)/2,(bitmap.height-side)/2,side,side,0,0,size,size);bitmap.close();state.local.profileImage=canvas.toDataURL('image/jpeg',.84);saveLocal();closeSheet();render()}catch{err.textContent=tr('Не удалось открыть изображение')}}}
+function editProfile(){const p=state.user.profile,s=sheet(tr('Редактировать профиль'),`${trMarkup("<form id=\"profile-form\"><label class=\"field-label\">Имя</label><input name=\"name\" value=\"")}${h(name(p))}${trMarkup("\" maxlength=\"60\" required><label class=\"field-label\">Имя пользователя</label><input name=\"username\" value=\"")}${h(p.username)}${trMarkup("\" placeholder=\"username\" maxlength=\"32\" pattern=\"[A-Za-z0-9_]{3,32}\" required><label class=\"field-label\">О себе</label><textarea name=\"bio\" maxlength=\"160\" rows=\"3\" placeholder=\"Расскажи о себе\">")}${h(p.bio)}${trMarkup("</textarea><button class=\"primary\">Сохранить</button><div class=\"error\"></div></form>")}`);s.querySelector('form').onsubmit=async e=>{e.preventDefault();let fd=new FormData(e.target),v={display_name:String(fd.get('name')).trim(),username:String(fd.get('username')).trim(),bio:String(fd.get('bio')).trim()};if(!v.display_name||!/^[A-Za-z0-9_]{3,32}$/.test(v.username))return;try{if(!state.demo){let {data,error}=await state.client.from('zippy_profiles').update(v).eq('id',state.user.id).select('display_name,username,bio').single();if(error)throw error;v=data}Object.assign(p,v);if(state.demo){state.local.demoProfile=p;saveLocal()}closeSheet();render();toast(tr('Профиль сохранён'))}catch{e.target.querySelector('.error').textContent=tr('Не удалось сохранить профиль. Проверь имя пользователя.')}}}
+function manageFolder(id){let f=state.local.folders.find(x=>x.id===id);let ps=[...new Map([...state.contacts,...state.inbox].map(x=>[x.id,x])).values()];let s=sheet(f?tr('Изменить папку'):tr('Новая папка'),`${trMarkup("<form id=\"folder-form\"><label class=\"field-label\">Название папки</label><input name=\"name\" value=\"")}${h(f?.name)}${trMarkup("\" placeholder=\"Название\" maxlength=\"30\" required><label class=\"field-label\">Добавленные чаты</label><div class=\"group\">")}${ps.length?ps.map(p=>`<label class="row">${avatar(p,'small')}<span class="label">${h(name(p))}</span><input class="toggle" type="checkbox" name="peer" value="${h(p.id)}" ${f?.peers.includes(p.id)?'checked':''}></label>`).join(''):trMarkup('<p class="caption">Пока нет доступных чатов.</p>')}</div><button class="primary">${f?tr('Сохранить'):tr('Создать')}</button>${f?`<button type="button" class="secondary danger" data-act="folder-delete:${h(id)}${trMarkup("\">Удалить папку</button>")}`:''}</form>`);s.querySelector('form').onsubmit=e=>{e.preventDefault();let fd=new FormData(e.target),v={id:f?.id||'f'+Date.now(),name:String(fd.get('name')).trim(),peers:fd.getAll('peer')};if(!v.name)return;if(!f&&state.local.folders.length>=15){toast(tr('Можно создать до 15 папок'));return}if(f)state.local.folders=state.local.folders.map(x=>x.id===id?v:x);else state.local.folders.push(v);saveLocal();closeSheet();render();toast(tr('Папка сохранена'))}}
+function chatOptions(p){let pref=state.local.chatPrefs[p.id]||{};sheet(name(p),group('',row('chat',tr('Открыть чат'),'peer:'+p.id)+row('pin',pref.pin?tr('Открепить'):tr('Закрепить'),'pin:'+p.id)+row('archive',pref.archive?tr('Из архива'):tr('В архив'),'archive:'+p.id)))}
+function peerInfo(){let p=state.peer,r=state.room;if(r){sheet(tr('О чате'),`<div class="profile-hero"><span class="avatar big">${ico('group')}</span><div><h2>${h(r.title)}</h2><small>${r.kind==='group'?tr('Группа'):tr('Канал')}</small></div></div>${r.owner_id===state.user.id?group('',row('users',tr('Добавить участника'),'room-add')+row('plus',tr('Создать опрос'),'poll-new')):group('',row('logout',tr('Покинуть чат'),'room-leave'))}${group('',row('info',tr('Опросы'),'polls'))}`);return}sheet(tr('Профиль'),`<div class="profile-hero">${avatar(p,'big')}<div><h2>${h(name(p))}</h2><small>${p.username?'@'+h(p.username):tr('Пользователь Zippy')}</small></div></div>${group('',row('phone',tr('Позвонить'),'call')+row('search',tr('Поиск по чату'),'chat-search')+row('users',state.contacts.some(x=>x.id===p.id)?tr('В контактах'):tr('Добавить в контакты'),'add-contact')+row('shield',state.blocked?tr('Разблокировать'):tr('Заблокировать'),'block'))}`)}
+async function changeBlock(){let p=state.peer;if(!p)return;if(!confirm(state.blocked?tr('Разблокировать пользователя?'):tr('Заблокировать пользователя?')))return;try{if(!state.demo){let q=state.blocked?state.client.from('zippy_blocks').delete().eq('owner_id',state.user.id).eq('blocked_id',p.id):state.client.from('zippy_blocks').insert({owner_id:state.user.id,blocked_id:p.id});let {error}=await q;if(error)throw error}state.blocked=!state.blocked;closeSheet();if($('#message')){$('#message').disabled=state.blocked;$('#message').placeholder=state.blocked?tr('Пользователь заблокирован'):tr('Сообщение')}toast(state.blocked?tr('Пользователь заблокирован'):tr('Пользователь разблокирован'))}catch{toast(tr('Не удалось изменить блокировку'))}}
+async function blockedList(){let s=sheet(tr('Чёрный список'),trMarkup('<div id="block-list" class="caption">Загрузка…</div>'));if(state.demo){s.querySelector('#block-list').textContent=tr('В демонстрации нет заблокированных аккаунтов');return}try{let {data,error}=await state.client.from('zippy_blocks').select('blocked_id').eq('owner_id',state.user.id);if(error)throw error;let box=s.querySelector('#block-list');box.innerHTML=data.length?data.map(x=>`<button class="row" data-act="unblock:${h(x.blocked_id)}${trMarkup("\"><span class=\"label\">Аккаунт ")}${h(x.blocked_id.slice(0,8))}${trMarkup("</span><span class=\"accent\">Разблокировать</span></button>")}`).join(''):tr('Нет заблокированных аккаунтов')}catch{s.querySelector('#block-list').textContent=tr('Не удалось загрузить список')}}
+function createRoom(kind){if(state.demo){toast(tr('Создание групп доступно после входа в аккаунт'));return}let s=sheet(kind==='group'?tr('Новая группа'):tr('Новый канал'),`${trMarkup("<form><input name=\"title\" placeholder=\"Название\" maxlength=\"80\" required><button class=\"primary\">Создать</button><p class=\"error\"></p></form>")}`);s.querySelector('form').onsubmit=async e=>{e.preventDefault();let title=new FormData(e.target).get('title').trim();if(!title)return;let {data,error}=await state.client.from('zippy_rooms').insert({title,kind}).select().single();if(error){e.target.querySelector('.error').textContent=tr('Не удалось создать чат');return}state.rooms.unshift(data);openRoom(data)}}
+async function pollList(){let r=state.room;if(!r||state.demo)return;let s=sheet(tr('Опросы'),trMarkup('<div id="poll-list" class="caption">Загрузка…</div>'));try{let {data,error}=await state.client.from('zippy_room_polls').select('*').eq('room_id',r.id).order('created_at',{ascending:false}).limit(30);if(error)throw error;let list=s.querySelector('#poll-list');list.innerHTML='';for(let p of data){let {data:votes,error:err}=await state.client.from('zippy_room_votes').select('user_id,choice').eq('poll_id',p.id);if(err)continue;let mine=votes.find(v=>v.user_id===state.user.id),box=document.createElement('div');box.className='group';box.innerHTML=`<div class="row"><b>${h(p.question)}</b></div>${p.options.map((o,i)=>`<button class="row" data-vote="${i+1}" ${mine?'disabled':''}><span class="label">${h(o)}</span><span class="trail">${votes.filter(v=>v.choice===i+1).length}${mine?.choice===i+1?' ✓':''}</span></button>`).join('')}`;box.querySelectorAll('[data-vote]').forEach(b=>b.onclick=async()=>{let {error}=await state.client.from('zippy_room_votes').insert({poll_id:p.id,choice:Number(b.dataset.vote)});if(error)toast(tr('Не удалось проголосовать'));else pollList()});list.append(box)}if(!data.length)list.textContent=tr('Опросов пока нет')}catch{s.querySelector('#poll-list').textContent=tr('Ошибка загрузки')}}
+async function loadDevices(){const el=$('#devices');if(el)el.innerHTML=trMarkup('<p class="caption">Список других устройств не предоставляется текущим сервером. Можно завершить остальные сеансы.</p>')}
+async function loadStaff(){const el=$('#staff');if(!el)return;try{let {data,error}=await state.client.from('zippy_roles').select('role,blocked,premium,verified');if(error)throw error;if(el.isConnected)el.innerHTML=group(tr('Доступные записи'),`${trMarkup("<div class=\"row\"><span class=\"label\">Аккаунты, доступные по политике сервера</span><b>")}${data.length}</b></div><div class="row"><span class="label">Premium</span><b>${data.filter(x=>x.premium).length}</b></div>`)}catch{el.textContent=tr('Статистика недоступна')}}
+async function editMessage(m){let s=sheet(tr('Редактировать сообщение'),`<form><textarea name="body" rows="4" maxlength="6000" required>${h(m.body)}${trMarkup("</textarea><button class=\"primary\">Сохранить</button></form>")}`);s.querySelector('form').onsubmit=async e=>{e.preventDefault();let body=String(new FormData(e.target).get('body')).trim();if(!body)return;try{if(state.demo){let x=state.local.demoMessages.find(x=>x.id===m.id);x.body=body;saveLocal()}else{let {error}=await state.client.from('zippy_messages').update({body}).eq('id',m.id);if(error)throw error}closeSheet();loadMessages()}catch{toast(tr('Ошибка сохранения'))}}}
+let pressTimer,held=false,pressStart;document.addEventListener('pointerdown',e=>{let b=e.target.closest('[data-message], [data-peer]');if(!b)return;held=false;pressStart=[e.clientX,e.clientY];pressTimer=setTimeout(()=>{held=true;if(b.dataset.message)messageMenu(state.msgs.find(x=>String(x.id)===b.dataset.message));else{let p=findPeer(b.dataset.peer);if(p)chatOptions(p)}},480)});document.addEventListener('pointermove',e=>{if(pressStart&&Math.hypot(e.clientX-pressStart[0],e.clientY-pressStart[1])>9)clearTimeout(pressTimer)});for(let t of ['pointerup','pointercancel'])document.addEventListener(t,()=>{clearTimeout(pressTimer);pressStart=null;setTimeout(()=>held=false,150)});document.addEventListener('contextmenu',e=>{let b=e.target.closest('[data-message],[data-peer]');if(b){e.preventDefault();if(b.dataset.message)messageMenu(state.msgs.find(x=>String(x.id)===b.dataset.message));else{let p=findPeer(b.dataset.peer);if(p)chatOptions(p)}}});
+async function onAction(a){const [op,...rest]=a.split(':'),v=rest.join(':');let m=state.msgs.find(x=>String(x.id)===v);switch(op){case'wallpaper-picker':sheet(tr('Обои чата'),wallpaperPage());break;case'wallpaper-set':setWallpaper(v);break;case'wallpaper-replace':chooseCustomWallpaper();break;case'language-set':setLanguageInPage(v);break;case'auth':if(!oauthPending){state.authMode=v;renderAuth()}break;case'oauth':await startOAuth(v);break;case'login-methods':if(state.user)loginMethods();break;case'link-provider':linkProviderSheet(v);break;case'tab':state.filter='all';tab(v);break;case'go':go(v);break;case'back':back();break;case'close':closeSheet();break;case'noop':break;case'filter':closeSheet();if(v==='manage'){go('folders');break}state.filter=v;render();break;case'contact':contactSheet();break;case'new':newSheet();break;case'peer':openChat(findPeer(v));break;case'room':openRoom(state.rooms.find(r=>r.id===v));break;case'refresh':refreshInbox();break;case'refresh-chat':loadMessages();break;case'chat-options':sheet(tr('Чаты'),group('',row('edit',tr('Новое сообщение'),'new')+row('folder',tr('Папки с чатами'),'go:folders')+row('archive',tr('Архив'),'filter:archive')+state.local.folders.map(f=>row('folder',f.name,'filter:'+f.id)).join('')));break;case'sort':sheet(tr('Сортировка контактов'),group('',row('sort',tr('По имени'),'sort-set:name',state.sort==='name'?'✓':'')+row('sort',tr('По порядку добавления'),'sort-set:added',state.sort==='added'?'✓':'')));break;case'sort-set':state.sort=v;closeSheet();renderList();break;case'invite':{let url=isMaxMiniApp()&&/^[A-Za-z0-9_]{3,80}$/.test(String(window.ZIPPY_CONFIG?.maxBotUsername||''))?'https://max.ru/'+window.ZIPPY_CONFIG.maxBotUsername+'?startapp=invite':location.protocol.startsWith('http')?new URL('./',location.href).href:'https://grishakov66.github.io/Zippy/';try{if(navigator.share)await navigator.share({title:'Zippy',text:tr('Общайся в Zippy'),url});else{await navigator.clipboard.writeText(url);toast(tr('Ссылка скопирована'))}}catch(e){if(e.name!=='AbortError')sheet(tr('Пригласить друзей'),`<input readonly value="${h(url)}" style="width:100%">`)}break}case'edit-profile':editProfile();break;case'status-edit':statusEdit();break;case'status-clear':delete state.local.profileStatus;saveLocal();closeSheet();render();break;case'avatar-edit':avatarEdit();break;case'photo-clear':delete state.local.profileImage;saveLocal();closeSheet();render();break;case'logout':if(confirm(tr('Выйти из аккаунта?'))){if(!state.demo){let {error}=await state.client.auth.signOut({scope:'local'});if(error){toast(tr('Не удалось выйти'));break}}state.user=null;state.demo=false;state.inbox=[];state.rooms=[];state.contacts=[];state.local={};state.prefs={};clearToast();closeSheet();renderAuth()}break;case'theme':state.local.theme=v;saveLocal();render();break;case'search-kind':state.local.searchKind=v;let savedQuery=state.search;render();state.search=savedQuery;let sq=$('#page-search');if(sq)sq.value=savedQuery;renderList();break;case'calls-options':sheet(tr('Звонки'),group('',row('phone',tr('Новый звонок'),'call')+row('info',tr('О звонках'),'call')));break;case'accent':state.local.accent=v==='default'?'':v;saveLocal();render();break;case'folder-new':manageFolder();break;case'folder-edit':manageFolder(v);break;case'folder-delete':if(confirm(tr('Удалить папку? Чаты сохранятся.'))){state.local.folders=state.local.folders.filter(x=>x.id!==v);if(state.filter===v)state.filter='all';saveLocal();closeSheet();render()}break;case'pin':case'archive':{let pref=state.local.chatPrefs[v]||{};state.local.chatPrefs[v]={...pref,[op]:!pref[op]};saveLocal();closeSheet();renderList();break}case'peer-info':peerInfo();break;case'peer-menu':sheet(tr('Чат'),group('',row('user',tr('О чате'),'peer-info')+row('search',tr('Найти сообщение'),'chat-search')+row('palette',tr('Обои чата'),'wallpaper-picker')+(state.room?row('info',tr('Опросы'),'polls'):row('shield',state.blocked?tr('Разблокировать'):tr('Заблокировать'),'block'))));break;case'saved-search':savedSearch();break;case'saved-options':sheet(tr('Избранное'),group('',row('search',tr('Найти сообщение'),'saved-search')+row('palette',tr('Обои чата'),'wallpaper-picker')+row('info',tr('О чате'),'saved-info')));break;case'saved-info':sheet(tr('Избранное'),'<p class="caption">'+h(tr('Сообщения в избранном сохраняются только на этом устройстве.'))+'</p>');break;case'saved-message':savedMessageMenu(Number(v));break;case'saved-copy':{const i=Number(v),body=state.local.saved[i];if(typeof body!=='string')break;closeSheet();try{await navigator.clipboard.writeText(body);toast(tr('Скопировано'))}catch{sheet(tr('Копировать'),'<textarea readonly style="width:100%">'+h(body)+'</textarea>')}break}case'saved-delete':{const i=Number(v);if(Number.isInteger(i)&&i>=0&&i<state.local.saved.length&&confirm(tr('Удалить сообщение?'))){if(persistSaved(state.local.saved.filter((_,idx)=>idx!==i))){closeSheet();drawSavedChat()}}break}case'chat-search':{let s=sheet(tr('Поиск в переписке'),`${trMarkup("<input id=\"msg-search\" placeholder=\"Текст сообщения\" style=\"width:100%\"><div id=\"msg-result\"></div>")}`);s.querySelector('input').oninput=e=>{let q=e.target.value.toLowerCase();s.querySelector('#msg-result').innerHTML=q?state.msgs.filter(x=>x.body.toLowerCase().includes(q)).map(x=>`<button class="row" data-act="jump:${h(x.id)}"><span class="label">${h(x.body)}</span><small>${h(time(x.created_at))}</small></button>`).join('')||trMarkup('<p class="caption">Нет совпадений</p>'):''};break}case'jump':closeSheet();[...document.querySelectorAll('[data-message]')].find(x=>x.dataset.message===v)?.scrollIntoView({block:'center',behavior:'smooth'});break;case'add-contact':if(state.peer){addContact(state.peer);closeSheet();$('#unknown')?.remove();toast(tr('Контакт добавлен'))}break;case'block':changeBlock();break;case'blocks':blockedList();break;case'unblock':if(!state.demo){let {error}=await state.client.from('zippy_blocks').delete().eq('owner_id',state.user.id).eq('blocked_id',v);if(error)toast(tr('Не удалось разблокировать'));else blockedList()}break;case'emoji-panel':$('#emoji-panel').hidden=!$('#emoji-panel').hidden;break;case'emoji':{const i=$('#message');if(i){i.value+=v;i.dispatchEvent(new Event('input'));i.focus()}break}case'cancel-reply':state.reply=null;$('#reply').innerHTML='';break;case'message':messageMenu(m);break;case'reply':closeSheet();if(m)replyTo(m);break;case'copy':closeSheet();if(m){try{await navigator.clipboard.writeText(m.body);toast(tr('Скопировано'))}catch{sheet(tr('Копировать'),`<textarea readonly style="width:100%">${h(m.body)}</textarea>`)}}break;case'save':if(m&&appendSavedText(m.body)){closeSheet();toast(tr('Добавлено в избранное'))}break;case'forward':if(m){let ps=[...new Map([...state.contacts,...state.inbox].map(x=>[x.id,x])).values()];let s=sheet(tr('Переслать сообщение'),ps.length?ps.map(p=>personRow(p,'','',`forward-to:${m.id}|${p.id}`)).join(''):empty('users',tr('Некому переслать'),tr('Сначала добавь контакты.')));}break;case'forward-to':{let [mid,pid]=v.split('|'),msg=state.msgs.find(x=>String(x.id)===mid),p=findPeer(pid);if(!msg||!p)return;try{if(state.demo){state.local.demoMessages.push({id:String(Date.now()),sender_id:state.user.id,recipient_id:p.id,body:msg.body,kind:'forward',created_at:new Date().toISOString()});saveLocal()}else{let {error}=await state.client.from('zippy_messages').insert({sender_id:state.user.id,recipient_id:p.id,body:msg.body,kind:'forward'});if(error)throw error}closeSheet();toast(tr('Сообщение переслано'))}catch{toast(tr('Не удалось переслать'))}break}case'edit-msg':if(m&&m.sender_id===state.user.id)editMessage(m);break;case'delete-msg':if(m&&m.sender_id===state.user.id&&confirm(tr('Удалить сообщение у всех?'))){try{if(state.demo){state.local.demoMessages=state.local.demoMessages.filter(x=>x.id!==m.id);saveLocal()}else{let {error}=await state.client.from('zippy_messages').delete().eq('id',m.id);if(error)throw error}closeSheet();loadMessages()}catch{toast(tr('Не удалось удалить сообщение'))}}break;case'create':createRoom(v);break;case'room-add':{let r=state.room,s=sheet(tr('Добавить участника'),`${trMarkup("<form><input name=\"username\" placeholder=\"Имя пользователя\" required><button class=\"primary\">Добавить</button><p class=\"error\"></p></form>")}`);s.querySelector('form').onsubmit=async e=>{e.preventDefault();let val=String(new FormData(e.target).get('username')).trim().replace(/^@/,'');try{let {data,error}=await state.client.from('zippy_profiles').select('id').ilike('username',usernamePattern(val)).maybeSingle();if(error||!data)throw Error();let result=await state.client.from('zippy_room_members').insert({room_id:r.id,user_id:data.id});if(result.error)throw result.error;closeSheet();toast(tr('Участник добавлен'))}catch{e.target.querySelector('.error').textContent=tr('Не удалось добавить участника')}};break}case'room-leave':if(state.room&&confirm(tr('Покинуть чат?'))){let {error}=await state.client.from('zippy_room_members').delete().eq('room_id',state.room.id).eq('user_id',state.user.id);if(error)toast(tr('Не удалось покинуть чат'));else{back();refreshRooms()}}break;case'polls':pollList();break;case'poll-new':{let r=state.room,s=sheet(tr('Новый опрос'),`${trMarkup("<form><input name=\"question\" placeholder=\"Вопрос\" required maxlength=\"150\"><textarea name=\"options\" placeholder=\"Каждый вариант с новой строки (2–6)\" rows=\"5\" required></textarea><button class=\"primary\">Создать</button><p class=\"error\"></p></form>")}`);s.querySelector('form').onsubmit=async e=>{e.preventDefault();let f=new FormData(e.target),opts=String(f.get('options')).split('\n').map(x=>x.trim()).filter(Boolean);if(opts.length<2||opts.length>6){e.target.querySelector('.error').textContent=tr('Нужно от двух до шести вариантов.');return}let {error}=await state.client.from('zippy_room_polls').insert({room_id:r.id,question:f.get('question'),options:opts});if(error)e.target.querySelector('.error').textContent=tr('Не удалось создать опрос');else pollList()};break}case'other-sessions':if(state.demo){toast(tr('Демонстрационный режим'));break}if(confirm(tr('Завершить остальные сеансы?'))){let {error}=await state.client.auth.signOut({scope:'others'});toast(error?tr('Ошибка завершения'):tr('Остальные сеансы завершены'))}break;case'cache':if('caches'in window){for(let k of await caches.keys())if(/^zippy/i.test(k))await caches.delete(k)}toast(tr('Кеш очищен'));break;case'storage-usage':if(state.demo){toast(tr('Демонстрационный режим'));break}try{let {data,error}=await state.client.storage.from('zippy-media').list(state.user.id,{limit:100});if(error)throw error;toast(tr('Объектов в папке: ')+data.length+tr(' (до 100)'))}catch{toast(tr('Не удалось проверить хранилище'))}break;case'reset-notifications':state.prefs.notificationPreview=false;state.prefs.notificationSound=true;await savePrefs();render();break;case'attach':sheet(tr('Вложения'),empty('clip',tr('Отправка файлов пока недоступна'),tr('Для отправки нужно подключить медиахранилище и правила доступа.')));break;case'mic':toast(tr('Голосовые сообщения пока не подключены'));break;case'call':toast(tr('Звонки пока не подключены'));break;default:break}}
+document.addEventListener('click',e=>{let b=e.target.closest('[data-act]');if(!b||b.disabled||!b.dataset.act)return;if(held){e.preventDefault();return}let a=b.dataset.act;if(b.tagName==='BUTTON')e.preventDefault();onAction(a).catch(err=>{console.error(err);toast(tr('Не удалось выполнить действие'))})});document.addEventListener('keydown',e=>{if(e.key==='Escape'&&(ov.children.length||state.route!=='chats')&&state.user){e.preventDefault();back()}});
+initialize();
+if(!isMaxMiniApp()&&'serviceWorker' in navigator && location.protocol==='https:') navigator.serviceWorker.register('./zippy-sw.js').catch(()=>{});
