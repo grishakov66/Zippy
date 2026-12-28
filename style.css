@@ -64,3 +64,8 @@ html[dir=rtl] .conversation-back svg{transform:scaleX(-1)}
 
 /* Brief Android-style status pill: appears without vertical movement. */
 #toast.auto-login{bottom:calc(86px + var(--safe));padding:10px 18px;border-radius:28px;background:var(--surface3);color:var(--text);font-size:13px;font-weight:500;line-height:1.35;max-width:calc(100% - 32px);width:max-content;pointer-events:none;box-shadow:0 3px 14px #0005;border:1px solid var(--line);animation:none;transition:none}
+
+/* The title capsule hugs its contents; trailing inset is 7 CSS px (about 2 mm). */
+.conversation-title{width:max-content;padding-inline:4px 7px;gap:7px;border-radius:999px}
+.conversation-title h1,.conversation-title .chat-info{flex:0 1 auto;min-width:0}
+@media(max-width:350px){.conversation-title{gap:6px;padding-inline-end:6px}}
