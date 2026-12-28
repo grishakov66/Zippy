@@ -69,3 +69,6 @@ html[dir=rtl] .conversation-back svg{transform:scaleX(-1)}
 .conversation-title{width:max-content;padding-inline:4px 7px;gap:7px;border-radius:999px}
 .conversation-title h1,.conversation-title .chat-info{flex:0 1 auto;min-width:0}
 @media(max-width:350px){.conversation-title{gap:6px;padding-inline-end:6px}}
+
+/* External methods are rendered only after provider setup. */
+.auth .oauth-button{width:100%;margin-top:8px;min-height:44px}
