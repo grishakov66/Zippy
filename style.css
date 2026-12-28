@@ -72,3 +72,5 @@ html[dir=rtl] .conversation-back svg{transform:scaleX(-1)}
 
 /* External methods are rendered only after provider setup. */
 .auth .oauth-button{width:100%;margin-top:8px;min-height:44px}
+
+.oauth-options{display:flex;flex-direction:column;gap:8px}.oauth-note{font-size:12px;line-height:1.45;color:var(--muted);text-align:center;margin:0}.auth .oauth-button{margin-top:0}

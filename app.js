@@ -189,8 +189,8 @@ async function savePrefs(){if(state.demo){state.local.demoPrefs=state.prefs;save
 async function refreshPrefs(){if(state.demo){state.prefs=state.local.demoPrefs||{};return}const {data,error}=await state.client.from('zippy_privacy').select('settings').eq('user_id',state.user.id).maybeSingle();if(!error)state.prefs=data?.settings||{}}
 const demoPeople=[{id:'d1',display_name:'Алекс',username:'alex_demo'},{id:'d2',display_name:'Саша',username:'sasha_demo'},{id:'d3',display_name:'Команда Zippy',username:'zippy_demo'}];
 function demoStart(){state.demo=true;state.user={id:'demo',profile:{display_name:'Мой профиль',username:'demo'},role:'user',premium:false};readLocal();if(state.local.demoProfile)state.user.profile=state.local.demoProfile;state.local.demoMessages??=[{id:'m1',sender_id:'d1',recipient_id:'demo',body:'Привет! Проверяем новый дизайн?',created_at:new Date(Date.now()-60000).toISOString(),kind:'text'},{id:'m2',sender_id:'demo',recipient_id:'d1',body:'Да, всё готово ⚡',created_at:new Date().toISOString(),kind:'text'},{id:'m3',sender_id:'d2',recipient_id:'demo',body:'До встречи!',created_at:new Date(Date.now()-1800000).toISOString(),kind:'text'}];if(!state.local.demoInitialized){state.local.contacts=[...demoPeople];state.contacts=state.local.contacts;state.local.demoInitialized=true;saveLocal()}state.route='chats';state.stack=[];refreshPrefs();refreshInbox();render()}
-// Only providers configured and tested in Supabase may be enabled in config.js.
-const OAUTH_LABELS=Object.freeze({'github':'GitHub','google':'Google','custom:yandex':'Яндекс ID','custom:vk':'VK ID'});
+// Only explicitly configured providers may be shown.
+const OAUTH_LABELS=Object.freeze({'github':'GitHub','google':'Google','custom:yandex':'Яндекс ID'});
 let oauthPending=false;
 function enabledOAuthProviders(){
  const configured=window.ZIPPY_CONFIG?.oauthProviders;
@@ -198,7 +198,9 @@ function enabledOAuthProviders(){
 }
 function oauthButtons(){
  if(state.authMode==='reset')return '';
- return enabledOAuthProviders().map(p=>'<button class="secondary oauth-button" type="button" data-act="oauth:'+h(p)+'" '+(restoringSession||oauthPending?'disabled':'')+'>'+h(tr('Войти'))+' · '+h(OAUTH_LABELS[p])+'</button>').join('');
+ const providers=enabledOAuthProviders();
+ if(!providers.length)return '';
+ return '<div class="oauth-options">'+providers.map(p=>'<button class="secondary oauth-button" type="button" data-act="oauth:'+h(p)+'" '+(restoringSession||oauthPending?'disabled':'')+'>'+h(tr('Войти'))+' · '+h(OAUTH_LABELS[p])+'</button>').join('')+'<p class="oauth-note">'+h(tr('Есть аккаунт по номеру телефона? Войди по номеру, пока не привяжешь другой способ входа.'))+'</p></div>';
 }
 async function startOAuth(provider){
  if(state.user||restoringSession||oauthPending||state.authMode==='reset'||!state.client||!enabledOAuthProviders().includes(provider))return;
