@@ -18,12 +18,12 @@
 :root[data-chat-wallpaper="glow"],[data-wallpaper="glow"]{--wp-color:var(--wp-glow);--wp-image:radial-gradient(ellipse at 10% 12%,#6b49ad39,transparent 60%),radial-gradient(ellipse at 90% 82%,#317b9e36,transparent 55%),linear-gradient(145deg,#4f2b7110,transparent 64%);--wp-size:100% 100%}
 :root[data-chat-wallpaper="solid"],[data-wallpaper="solid"]{--wp-color:var(--wp-solid);--wp-image:none;--wp-size:auto}
 .chat-screen,.preview,.wallpaper-preview,.wallpaper-thumb{background-color:var(--wp-color);background-image:var(--wp-image);background-size:var(--wp-size);background-repeat:repeat}
-.wallpaper-preview{border-radius:20px;min-height:145px;margin:6px 0 20px;display:flex;flex-direction:column;justify-content:center;gap:8px;padding:14px;border:1px solid var(--line);overflow:hidden}
+.wallpaper-preview{border-radius:20px;min-height:145px;margin:6px 0 20px;display:flex;flex-direction:column;justify-content:center;gap:8px;padding:14px;border:3px solid var(--surface3);background-clip:padding-box;background-origin:padding-box;box-shadow:none;overflow:hidden}
 .wallpaper-preview .pmsg{background:var(--bubble);border-radius:15px 15px 15px 5px;padding:9px 12px;max-width:85%;align-self:flex-start;font-size:13px;overflow-wrap:anywhere}
 .wallpaper-preview .pmsg.out{background:var(--out);color:var(--chat-text);align-self:flex-end;border-radius:15px 15px 5px 15px}
 .wallpaper-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px 12px;padding:0 0 12px}
 .wallpaper-choice{display:flex;flex-direction:column;gap:7px;min-width:0;padding:0;text-align:center;border-radius:17px}
-.wallpaper-thumb{height:132px;border-radius:17px;position:relative;display:block;width:100%;border:2px solid transparent;box-shadow:inset 0 0 0 1px var(--line);overflow:hidden}
+.wallpaper-thumb{height:132px;border-radius:17px;position:relative;display:block;width:100%;border:3px solid var(--surface3);background-clip:padding-box;background-origin:padding-box;box-shadow:none;overflow:hidden}
 .wallpaper-choice.selected .wallpaper-thumb{border-color:var(--accent)}
 .wallpaper-name{font-size:13px;line-height:1.3;overflow-wrap:anywhere;padding-inline:2px}
 .wallpaper-choice.selected .wallpaper-name{color:var(--accent);font-weight:650}
