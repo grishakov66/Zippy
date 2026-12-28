@@ -27,3 +27,9 @@
 .auth-language select{max-width:85%;color:var(--text);background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:8px 12px;font:inherit}
 html[dir=rtl] .row,html[dir=rtl] .copy,html[dir=rtl] .chat-info,html[dir=rtl] .inbox-copy,html[dir=rtl] .profile-info{text-align:start}
 html[dir=rtl] .top .round[data-act=back] svg,html[dir=rtl] .trail svg{transform:scaleX(-1)}
+
+/* Keep language choices in one stable layout, even when the app switches to RTL. */
+#languages-list{direction:ltr;overflow-anchor:none}
+#languages-list .language-row{height:68px;min-height:68px;max-height:68px;text-align:left;overflow:hidden}
+#languages-list .language-names{display:flex;flex-direction:column;justify-content:center;gap:3px;min-width:0}
+#languages-list .language-names b,#languages-list .language-names small{max-width:100%;text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}

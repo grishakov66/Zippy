@@ -7,7 +7,25 @@ function systemLocale(){let langs=navigator.languages?.length?navigator.language
 let zippyLanguage=languagePreference();
 function activeLocale(){return zippyLanguage==='system'?systemLocale():zippyLanguage}
 function tr(s){if(typeof s!=='string')return s;let lang=activeLocale();if(lang==='ru')return s;return ZIPPY_MESSAGES[lang]?.[s]??ZIPPY_MESSAGES.en[s]??s}
-function languageName(code,locale=code){if(code==='system')return tr('Язык устройства');try{let x=new Intl.DisplayNames([locale],{type:'language',languageDisplay:'standard'}).of(code)||code;return x[0].toLocaleUpperCase(locale)+x.slice(1)}catch{return code}}
+// Explicit autonyms prevent Android/ICU from substituting a code or another language.
+const ZIPPY_LANGUAGE_NAMES={"ru":["Русский","Русский","Russian"],"en":["English","Английский","English"],"es":["Español","Испанский","Spanish"],"fr":["Français","Французский","French"],"de":["Deutsch","Немецкий","German"],"it":["Italiano","Итальянский","Italian"],"pt":["Português","Португальский","Portuguese"],"zh-Hans":["简体中文","Китайский (упрощённый)","Chinese (Simplified)"],"zh-Hant":["繁體中文","Китайский (традиционный)","Chinese (Traditional)"],"ja":["日本語","Японский","Japanese"],"ko":["한국어","Корейский","Korean"],"uk":["Українська","Украинский","Ukrainian"],"be":["Беларуская","Белорусский","Belarusian"],"kk":["Қазақ тілі","Казахский","Kazakh"],"uz":["O‘zbekcha","Узбекский","Uzbek"],"tr":["Türkçe","Турецкий","Turkish"],"ar":["العربية","Арабский","Arabic"],"he":["עברית","Иврит","Hebrew"],"fa":["فارسی","Персидский","Persian"],"hi":["हिन्दी","Хинди","Hindi"],"bn":["বাংলা","Бенгальский","Bengali"],"id":["Bahasa Indonesia","Индонезийский","Indonesian"],"vi":["Tiếng Việt","Вьетнамский","Vietnamese"],"th":["ไทย","Тайский","Thai"],"pl":["Polski","Польский","Polish"],"nl":["Nederlands","Нидерландский","Dutch"],"sv":["Svenska","Шведский","Swedish"],"fi":["Suomi","Финский","Finnish"],"da":["Dansk","Датский","Danish"],"nb":["Norsk bokmål","Норвежский (букмол)","Norwegian Bokmål"],"el":["Ελληνικά","Греческий","Greek"],"cs":["Čeština","Чешский","Czech"],"ro":["Română","Румынский","Romanian"],"hu":["Magyar","Венгерский","Hungarian"],"sw":["Kiswahili","Суахили","Swahili"]};
+const ZIPPY_LANGUAGE_ORDER=['system','ru','en',...ZIPPY_LOCALES.filter(c=>c!=='ru'&&c!=='en').sort((a,b)=>{const x=ZIPPY_LANGUAGE_NAMES[a][2],y=ZIPPY_LANGUAGE_NAMES[b][2];return x<y?-1:x>y?1:0})];
+function languageName(code,locale=code){
+ if(code==='system'){
+  if(locale==='system')return tr('Язык устройства');
+  return locale==='ru'?'Язык устройства':ZIPPY_MESSAGES[locale]?.['Язык устройства']||'Device language';
+ }
+ const names=ZIPPY_LANGUAGE_NAMES[code]||[code,code,code];
+ if(locale===code)return names[0];
+ if(locale==='ru')return names[1];
+ if(locale==='en')return names[2];
+ try{
+  if(!Intl.DisplayNames.supportedLocalesOf([locale]).length)return names[2];
+  const x=new Intl.DisplayNames([locale],{type:'language',languageDisplay:'standard',fallback:'none'}).of(code);
+  if(!x||x===code)return names[2];
+  return x[0].toLocaleUpperCase(locale)+x.slice(1);
+ }catch{return names[2]}
+}
 function applyLanguage(){document.documentElement.lang=activeLocale();document.documentElement.dir=['ar','he','fa'].includes(activeLocale())?'rtl':'ltr'}
 function chooseLanguage(code){if(code!=='system'&&!ZIPPY_LOCALES.includes(code))return false;zippyLanguage=code;try{localStorage.setItem(ZIPPY_LANG_KEY,code)}catch{}applyLanguage();return true}
 const escapeUi=s=>String(s).replace(/[&<>"']/g,x=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[x]));
