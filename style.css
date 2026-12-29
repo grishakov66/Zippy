@@ -74,3 +74,8 @@ html[dir=rtl] .conversation-back svg{transform:scaleX(-1)}
 .auth .oauth-button{width:100%;margin-top:8px;min-height:44px}
 
 .oauth-options{display:flex;flex-direction:column;gap:8px}.oauth-note{font-size:12px;line-height:1.45;color:var(--muted);text-align:center;margin:0}.auth .oauth-button{margin-top:0}
+
+/* Direct MAX mini-app sign-in link, aligned with the existing login button. */
+.auth .max-login-link{display:flex;align-items:center;justify-content:center;min-height:48px;padding:12px 15px;margin-top:-14px;border:1px solid var(--line);border-radius:24px;text-decoration:none;line-height:1.3;flex:none}
+.auth .max-login-link:active{filter:brightness(.91)}
+.auth .max-login-link:focus-visible{outline:2px solid var(--accent);outline-offset:3px}

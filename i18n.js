@@ -62,3 +62,16 @@ Object.assign(ZIPPY_MESSAGES.en, {
  'Уже есть аккаунт? Войди по номеру и привяжи сервис в профиле.':'Already have an account? Sign in with your phone and link the service in your profile.',
  'Электронная почта':'Email'
 });
+
+// Direct MAX mini-app label for every supported locale.
+for(const [locale,label] of Object.entries({
+ en:'Sign in with MAX',ar:'تسجيل الدخول عبر MAX',be:'Увайсці праз MAX',bn:'MAX দিয়ে সাইন ইন করুন',
+ 'zh-Hans':'通过 MAX 登录','zh-Hant':'透過 MAX 登入',cs:'Přihlásit se přes MAX',da:'Log ind med MAX',
+ nl:'Inloggen met MAX',fi:'Kirjaudu MAXilla',fr:'Se connecter avec MAX',de:'Mit MAX anmelden',
+ el:'Σύνδεση με MAX',he:'כניסה באמצעות MAX',hi:'MAX से साइन इन करें',hu:'Bejelentkezés MAX-szal',
+ id:'Masuk dengan MAX',it:'Accedi con MAX',ja:'MAXでログイン',kk:'MAX арқылы кіру',
+ ko:'MAX로 로그인',nb:'Logg inn med MAX',fa:'ورود با MAX',pl:'Zaloguj się przez MAX',
+ pt:'Entrar com MAX',ro:'Conectează-te cu MAX',es:'Iniciar sesión con MAX',sw:'Ingia na MAX',
+ sv:'Logga in med MAX',th:'เข้าสู่ระบบด้วย MAX',tr:'MAX ile giriş yap',uk:'Увійти через MAX',
+ uz:'MAX orqali kirish',vi:'Đăng nhập bằng MAX'
+})){if(ZIPPY_MESSAGES[locale])ZIPPY_MESSAGES[locale]['Войти через MAX']=label}
