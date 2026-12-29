@@ -292,13 +292,14 @@ async function maxRequest(action,timeout=6500){
   const endpoint=new URL('/functions/v1/max-auth',ZIPPY_CONFIG.url);
   if(endpoint.protocol!=='https:')throw Error('disabled');
   const r=await fetch(endpoint.href,{method:'POST',headers:{'Content-Type':'application/json',apikey:ZIPPY_CONFIG.publishableKey},body:JSON.stringify(action),cache:'no-store',credentials:'omit',...(controller?{signal:controller.signal}:{})});
-  if(!r.ok)throw Error('server');
-  return await r.json();
+  const data=await r.json();
+  if(!r.ok&&data?.status!=='disabled')throw Error('server');
+  return data;
  }finally{if(timer!==null)clearTimeout(timer)}
 }
 // Before sending any MAX user data, check the deployed service with an empty availability request.
 async function checkMaxAvailability(){
- if(!isMaxMiniApp()||window.ZIPPY_CONFIG?.maxAuthCheckServer!==true||!maxInitData()||!maxHasContact())return false;
+ if(!isMaxMiniApp()||window.ZIPPY_CONFIG?.maxAuthCheckServer!==true||!maxInitData())return false;
  maxConnectionState='checking';
  try{
   const result=await maxRequest({action:'availability'},5000);
@@ -307,28 +308,51 @@ async function checkMaxAvailability(){
  }catch{window.ZIPPY_CONFIG.maxAuthEnabled=false;maxConnectionState='offline'}
  return window.ZIPPY_CONFIG.maxAuthEnabled===true;
 }
-const maxReady = () => isMaxMiniApp() && window.ZIPPY_CONFIG?.maxAuthEnabled === true && !!maxInitData() && maxHasContact() && !!state.client;
-function renderMaxAuth(message=''){
- const registration=maxRegistration,inside=!!maxInitData();
+const maxReady = () => isMaxMiniApp() && window.ZIPPY_CONFIG?.maxAuthEnabled === true && !!maxInitData() && !!state.client;
+const maxLaunchUrl = () => {
  const username=String(window.ZIPPY_CONFIG?.maxBotUsername||'');
- const botNote=!inside&&/^[A-Za-z0-9_]{3,80}$/.test(username)?'<p class="max-bot-note">@'+h(username)+'</p>':'';
+ return /^[A-Za-z0-9_]{3,80}$/.test(username)?'https://max.ru/'+username+'?startapp':'';
+};
+async function retryMaxConnection(){
+ if(restoringSession||maxBusy)return;
+ if(!state.client){location.reload();return;}
+ maxConnectionState='checking';renderMaxAuth();
+ const ready=await checkMaxAvailability();
+ renderMaxAuth();
+ if(ready&&!maxRegistration)await runMaxAuth('login',null);
+}
+function renderMaxAuth(message=''){
+ const registration=maxRegistration,inside=!!maxInitData(),url=maxLaunchUrl();
  const enabled=maxReady()&&!restoringSession&&!maxBusy;
- const statusText=message||(!inside?tr('Открой Zippy в боте MAX.'):!maxHasContact()?tr('MAX не поддерживает передачу номера. Обнови приложение.'):maxConnectionState==='offline'?tr('Не удалось подключиться к серверу Zippy.'):maxConnectionState==='checking'||restoringSession?tr('Подключение…'):window.ZIPPY_CONFIG?.maxAuthEnabled!==true?tr('Авторизация MAX ещё не подключена.'):'');
- root.innerHTML=`<main class="auth max-auth"><div class="title"><img class="max-brand" src="icon.svg" alt="Zippy"><h1>${h(tr(registration?'Создать аккаунт':'Привет, это Zippy'))}</h1><p>${h(tr(registration?'Подтверди свой номер телефона через MAX.':'Войди через свой аккаунт MAX.'))}</p></div><form id="max-auth-form">${registration?'<input name="name" autocomplete="name" maxlength="60" required placeholder="'+h(tr('Имя'))+'"><label class="max-consent"><input type="checkbox" name="consent" required><span>'+h(tr('Согласен на обработку номера телефона и идентификатора MAX для регистрации в этом мини-приложении.'))+'</span></label>':''}<button type="submit" class="primary max-button" ${enabled?'':'disabled'}>${h(tr(registration?'Передать номер телефона':'Войти через MAX'))}</button><div class="status" id="auth-status" role="status">${h(statusText)}</div>${maxConnectionState==='offline'?'<button type="button" id="max-retry" class="link">'+h(tr('Повторить'))+'</button>':''}</form><p class="max-privacy">${ico('shield')}<span>${h(tr('Номер и идентификатор MAX нужны только для входа в это мини-приложение. Переписка не передаётся.'))}</span></p>${botNote}${authLanguagePicker()}</main>`;
+ const checking=restoringSession||maxConnectionState==='checking'||maxBusy;
+ const missingContact=registration&&!maxHasContact();
+ const canRegister=registration&&enabled&&!missingContact;
+ const formFields=canRegister?'<input name="name" autocomplete="name" maxlength="60" required placeholder="'+h(tr('Имя'))+'"><label class="max-consent"><input type="checkbox" name="consent" required><span>'+h(tr('Согласен на обработку номера телефона и идентификатора MAX для регистрации в этом мини-приложении.'))+'</span></label>':'';
+ let label=registration?'Передать номер телефона':'Войти через MAX',mode='submit';
+ if(!inside){label='Открыть в MAX';mode='launch'}
+ else if(checking){label='Подключение…';mode='wait'}
+ else if(!enabled){label='Проверить подключение';mode='retry'}
+ else if(missingContact){label='Повторить';mode='reload'}
+ const statusText=message||(!inside?tr('Открой Zippy в боте MAX.'):checking?tr('Подключение…'):maxConnectionState==='offline'?tr('Не удалось подключиться к серверу Zippy.'):window.ZIPPY_CONFIG?.maxAuthEnabled!==true?tr('Вход ещё не активирован владельцем Zippy.'):!state.client?tr('Не удалось подключиться к серверу Zippy.'):missingContact?tr('MAX не поддерживает передачу номера. Обнови приложение.'):'');
+ root.innerHTML=`<main class="auth max-auth"><div class="title"><img class="max-brand" src="icon.svg" alt="Zippy"><h1>${h(tr(registration?'Создать аккаунт':'Привет, это Zippy'))}</h1><p>${h(tr(registration?'Подтверди свой номер телефона через MAX.':'Войди через свой аккаунт MAX.'))}</p></div><form id="max-auth-form">${formFields}<button id="max-main-button" type="${mode==='submit'?'submit':'button'}" class="primary max-button" ${mode==='wait'||(mode==='launch'&&!url)?'disabled':''}>${h(tr(label))}</button><div class="status" id="auth-status" role="status" aria-live="polite">${h(statusText)}</div></form><p class="max-privacy">${ico('shield')}<span>${h(tr('Номер и идентификатор MAX нужны только для входа в это мини-приложение. Переписка не передаётся.'))}</span></p>${authLanguagePicker()}</main>`;
+ const b=$('#max-main-button');
+ if(b&&mode==='launch')b.onclick=()=>{if(url)location.href=url};
+ if(b&&mode==='retry')b.onclick=retryMaxConnection;
+ if(b&&mode==='reload')b.onclick=()=>location.reload();
  const f=$('#max-auth-form');
  if(f)f.onsubmit=async e=>{
   e.preventDefault();
-  if(!maxReady()||maxBusy||restoringSession)return;
+  if(mode!=='submit'||!maxReady()||maxBusy||restoringSession)return;
   if(!maxRegistration){await runMaxAuth('login',null);return}
+  if(!maxHasContact())return;
   const fd=new FormData(e.currentTarget),displayName=String(fd.get('name')||'').trim();
   if(!displayName||displayName.length>60||fd.get('consent')!=='on')return;
   await runMaxAuth('register',{displayName,consent:true});
  };
- const retry=$('#max-retry');if(retry)retry.onclick=async()=>{retry.disabled=true;const ready=await checkMaxAvailability();renderMaxAuth();if(ready)await runMaxAuth('auto',null)};
  const lang=$('#auth-language');if(lang)lang.onchange=()=>{if(chooseLanguage(lang.value))renderMaxAuth()};
 }
 async function runMaxAuth(action,registration){
- if(!maxReady()||maxBusy||restoringSession||state.user)return false;
+ if(!maxReady()||maxBusy||restoringSession||state.user||(action==='register'&&!maxHasContact()))return false;
  maxBusy=true;
  const status=$('#auth-status'),form=$('#max-auth-form');
  if(form)form.querySelector('button').disabled=true;
@@ -347,6 +371,8 @@ async function runMaxAuth(action,registration){
    request.consent=true;
   }
   const data=await maxRequest(request,10000);
+  if(data.status==='disabled'){window.ZIPPY_CONFIG.maxAuthEnabled=false;maxConnectionState='disabled';return false}
+  if(data.status==='already_registered'){maxRegistration=false;failure=tr('Аккаунт уже зарегистрирован. Войди через MAX.');return false}
   if(data.status==='needs_contact'&&action!=='register'){maxRegistration=true;return false}
   if(data.status!=='authenticated'||typeof data.session?.access_token!=='string'||typeof data.session?.refresh_token!=='string'||typeof data.userId!=='string')throw Error('server');
   const result=await c.auth.setSession({access_token:data.session.access_token,refresh_token:data.session.refresh_token});
@@ -427,7 +453,7 @@ async function initialize(){
   restoringSession=false;
   if(!state.user){const f=$('#auth-form');if(f)f.querySelector('button').disabled=false;document.querySelectorAll('.oauth-button').forEach(b=>b.disabled=false);if(failure){const status=$('#auth-status');if(status)status.textContent=failure}}
  }
- if(isMaxMiniApp()&&!state.user){if(window.ZIPPY_CONFIG?.maxAuthCheckServer===true)await checkMaxAvailability();renderMaxAuth(failure);if(maxReady())await runMaxAuth('auto',null)}
+ if(isMaxMiniApp()&&!state.user){if(window.ZIPPY_CONFIG?.maxAuthCheckServer===true&&maxInitData()){maxConnectionState='checking';renderMaxAuth();await checkMaxAvailability()}renderMaxAuth(failure);if(maxReady())await runMaxAuth('auto',null)}
  clearInterval(refreshTimer);refreshTimer=setInterval(()=>{if(!state.user)return;if(state.route==='chat'||state.route==='roomchat')loadMessages();else if(['chats','search'].includes(state.route))refreshInbox()},4000);setInterval(beat,30000)
 }
 async function beat(){if(!state.user||state.demo||document.hidden)return;try{let c=state.client;await c.from('zippy_presence').upsert({user_id:state.user.id,last_seen:new Date().toISOString()});let {data,error}=await c.from('zippy_roles').select('role,blocked,premium,verified').eq('user_id',state.user.id).single();if(!error&&data){if(data.blocked){await c.auth.signOut();return}Object.assign(state.user,data)}}catch{}}

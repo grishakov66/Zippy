@@ -77,5 +77,9 @@ Object.assign(ZIPPY_MESSAGES.en,{
 Object.assign(ZIPPY_MESSAGES.en, {
  'MAX не поддерживает передачу номера. Обнови приложение.':'This MAX version does not support phone sharing. Update the app.',
  'Не удалось подключиться к серверу Zippy.':'Could not connect to the Zippy server.',
- 'Повторить':'Try again'
+ 'Повторить':'Try again',
+ 'Открыть в MAX':'Open in MAX',
+ 'Проверить подключение':'Check connection',
+ 'Вход ещё не активирован владельцем Zippy.':'The Zippy owner has not activated sign-in yet.',
+ 'Аккаунт уже зарегистрирован. Войди через MAX.':'This account is already registered. Sign in with MAX.' 
 });
