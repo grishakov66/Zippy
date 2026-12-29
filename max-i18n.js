@@ -83,3 +83,18 @@ Object.assign(ZIPPY_MESSAGES.en, {
  'Вход ещё не активирован владельцем Zippy.':'The Zippy owner has not activated sign-in yet.',
  'Аккаунт уже зарегистрирован. Войди через MAX.':'This account is already registered. Sign in with MAX.' 
 });
+
+Object.assign(ZIPPY_MESSAGES.en,{
+ 'Аккаунт готов':'Account ready','На сайте Zippy войди с этим ID и своим паролем.':'Sign in to the Zippy website with this ID and your password.',
+ 'Твой Zippy ID':'Your Zippy ID','Скопировать ID':'Copy ID','ID скопирован':'ID copied','Вернуться в Zippy':'Return to Zippy',
+ 'Сохрани ID. Пароль никому не сообщай.':'Save your ID. Never share your password.',
+ 'Подтверди свой номер':'Verify your number','Номер подтверждён через MAX':'Number verified by MAX','Создай пароль':'Create a password','Повтори пароль':'Repeat password',
+ 'Пароль: от 12 символов.':'Password: at least 12 characters.','Подтвердить номер':'Verify number','Продолжить через MAX':'Continue with MAX',
+ 'Пароль нужен для входа на обычном сайте Zippy.':'Use your password to sign in to the Zippy website.',
+ 'MAX передаст только номер, привязанный к твоему аккаунту.':'MAX shares the phone number linked to your account.',
+ 'Зарегистрируйся в Zippy через MAX.':'Register for Zippy using MAX.','Номер не передаётся на обычный сайт Zippy.':'Your phone number is not transferred to the regular Zippy website.',
+ 'Подтвердить номер заново':'Verify number again','Время подтверждения истекло. Подтверди номер ещё раз.':'Verification expired. Verify your number again.',
+ 'Проверь имя и пароль. Пароли должны совпадать.':'Check your name and password. The passwords must match.',
+ 'Не удалось создать аккаунт. Подтверди номер ещё раз.':'Could not create the account. Verify your number again.',
+ 'Не удалось подтвердить номер. Попробуй ещё раз.':'Could not verify the number. Try again.'
+});

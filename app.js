@@ -282,11 +282,41 @@ async function startOAuth(provider){
 // The MAX deep link opens this bot's mini-app; no phone, password or session is sent.
 function maxLoginLink(){
  if(state.authMode==='reset')return '';
- return '<a class="secondary max-login-link" href="https://max.ru/id540700634379_1_bot?startapp">'+h(tr('Войти через MAX'))+'</a>';
+ return '<a class="secondary max-login-link" href="https://max.ru/id540700634379_1_bot?startapp">'+h(tr('Регистрация через MAX'))+'</a>';
 }
-function renderAuth(message=''){const mode=state.authMode,reg=mode==='register',reset=mode==='reset';root.innerHTML=`<main class="auth"><div class="title"><img class="brand" src="icon.svg" alt="Zippy"><h1>${reg?tr('Создать аккаунт'):reset?tr('Восстановление'):tr('Привет, это Zippy')}</h1><p>${reg?tr('Зарегистрируй номер телефона.'):reset?tr('Для восстановления нужен доступ к номеру.'):tr('Войди, чтобы продолжить общение.')}</p></div><form id="auth-form">${reg?trMarkup('<input name="name" placeholder="Имя" autocomplete="name" required maxlength="60">'):''}${trMarkup("<input name=\"phone\" type=\"tel\" autocomplete=\"tel\" placeholder=\"+7 999 000-00-00\" required aria-label=\"Номер телефона\">")}${reset?'':'<input name="password" type="password" minlength="8" autocomplete="'+(reg?'new-password':'current-password')+trMarkup('" placeholder="Пароль" required>')}<button class="primary" type="submit">${reg?tr('Зарегистрироваться'):reset?tr('Отправить код'):tr('Войти')}</button><div class="status" id="auth-status" role="status">${h(message)}</div></form>${maxLoginLink()}<div class="split"><button class="link" data-act="auth:${reg||reset?'login':'register'}">${reg||reset?tr('Вход'):tr('Регистрация')}</button>${!reg&&!reset?trMarkup('<button class="link" data-act="auth:reset">Забыл пароль?</button>'):''}</div></main>`;$('.auth').insertAdjacentHTML('beforeend',oauthButtons()+authLanguagePicker());$('#auth-form').onsubmit=authSubmit;$('#auth-form').querySelector('button').disabled=restoringSession;const lang=$('#auth-language');if(lang)lang.onchange=()=>{if(chooseLanguage(lang.value))renderAuth()}}
+function renderAuth(message=''){
+ if(state.authMode==='register')state.authMode='login';
+ const reset=state.authMode==='reset';
+ const input=reset?'<input name="phone" type="tel" autocomplete="tel" required placeholder="'+h(tr('Номер телефона'))+'">':'<input name="phone" type="text" autocomplete="username" required placeholder="'+h(tr('Номер телефона или Zippy ID'))+'" aria-label="'+h(tr('Номер телефона или Zippy ID'))+'">';
+ root.innerHTML=`<main class="auth"><div class="title"><img class="brand" src="icon.svg" alt="Zippy"><h1>${tr(reset?'Восстановление':'Привет, это Zippy')}</h1><p>${tr(reset?'Для восстановления нужен доступ к номеру.':'Войди, чтобы продолжить общение.')}</p></div><form id="auth-form">${input}${reset?'':'<input name="password" type="password" minlength="8" autocomplete="current-password" required placeholder="'+h(tr('Пароль'))+'">'}<button class="primary" type="submit">${tr(reset?'Отправить код':'Войти')}</button><div class="status" id="auth-status" role="status">${h(message)}</div></form>${maxLoginLink()}<div class="split">${reset?'<button class="link" data-act="auth:login">'+h(tr('Вход'))+'</button>':'<button class="link" data-act="auth:reset">'+h(tr('Забыл пароль?'))+'</button>'}</div></main>`;
+ $('.auth').insertAdjacentHTML('beforeend',authLanguagePicker());$('#auth-form').onsubmit=authSubmit;$('#auth-form').querySelector('button').disabled=restoringSession;const lang=$('#auth-language');if(lang)lang.onchange=()=>{if(chooseLanguage(lang.value))renderAuth()}
+}
 function normalizePhone(raw){let s=String(raw).trim().replace(/[\s()-]/g,'');if(/^8\d{10}$/.test(s))s='+7'+s.slice(1);if(/^7\d{10}$/.test(s))s='+'+s;return /^\+[1-9]\d{7,14}$/.test(s)?s:null}
-async function authSubmit(e){e.preventDefault();if(restoringSession||oauthPending)return;const f=e.currentTarget,fd=new FormData(f),phone=normalizePhone(fd.get('phone')),status=$('#auth-status'),b=f.querySelector('button');if(!phone){status.textContent=tr('Укажи номер с кодом страны.');return}if(!state.client){status.textContent=tr('Не удалось подключиться к серверу. Проверь интернет.');return}b.disabled=true;status.textContent=tr('Подключение…');try{let c=state.client,mode=state.authMode;if(mode==='reset'){let r=await c.auth.signInWithOtp({phone,options:{shouldCreateUser:false}});if(r.error)throw r.error;await otpFlow(phone,true);return}let r=mode==='register'?await c.auth.signUp({phone,password:fd.get('password'),options:{data:{display_name:fd.get('name')}}}):await c.auth.signInWithPassword({phone,password:fd.get('password')});if(r.error)throw r.error;if(mode==='register'){if(r.data.session){await c.auth.signOut();throw new Error(tr('Для регистрации нужно SMS-подтверждение на сервере.'))}await otpFlow(phone,false);return}if(!r.data.session)throw new Error(tr('Номер не подтверждён.'));await openAccount()}catch(err){status.textContent=/invalid login credentials/i.test(err.message)?tr('Неверный номер или пароль.'):/fetch|network/i.test(err.message)?tr('Нет соединения с сервером.'):err.message||tr('Ошибка входа')}finally{b.disabled=false}}
+function zippyIdEmail(value){const match=/^ZP-([0-9a-f]{16})$/i.exec(String(value||'').trim());return match?'zippy-'+match[1].toLowerCase()+'@zippy.invalid':null}
+async function authSubmit(e){
+ e.preventDefault();if(restoringSession||oauthPending)return;
+ const f=e.currentTarget,fd=new FormData(f),identity=fd.get('phone'),phone=normalizePhone(identity),email=zippyIdEmail(identity),status=$('#auth-status'),b=f.querySelector('button');
+ if(!phone&&!email){status.textContent=tr('Укажи номер с кодом страны или Zippy ID.');return}
+ if(!state.client){status.textContent=tr('Не удалось подключиться к серверу. Проверь интернет.');return}
+ b.disabled=true;status.textContent=tr('Подключение…');
+ try{
+  const c=state.client;
+  if(state.authMode==='reset'){
+   if(!phone){status.textContent=tr('Для восстановления по SMS нужен номер телефона.');return}
+   const result=await c.auth.signInWithOtp({phone,options:{shouldCreateUser:false}});
+   if(result.error)throw result.error;await otpFlow(phone,true);return
+  }
+  const password=String(fd.get('password')||'');
+  const result=await c.auth.signInWithPassword(email?{email,password}:{phone,password});
+  if(result.error)throw result.error;
+  if(!result.data.session)throw new Error(tr('Ошибка входа'));
+  if(email&&(result.data.user?.email!==email||result.data.user?.app_metadata?.zippy_auth_method!=='max')){
+   await c.auth.signOut({scope:'local'});throw new Error(tr('Неверный логин или пароль.'))
+  }
+  await openAccount();
+ }catch(err){status.textContent=/invalid login credentials/i.test(err.message)?tr('Неверный логин или пароль.'):/fetch|network/i.test(err.message)?tr('Нет соединения с сервером.'):err.message||tr('Ошибка входа')}
+ finally{b.disabled=false}
+}
 async function otpFlow(phone,reset){const s=sheet(tr('Подтверждение номера'),`${trMarkup("<form id=\"otp-form\"><p class=\"muted\">Введи код из SMS.</p><input name=\"otp\" inputmode=\"numeric\" autocomplete=\"one-time-code\" placeholder=\"Код подтверждения\" required>")}${reset?trMarkup('<input name="password" type="password" minlength="8" autocomplete="new-password" placeholder="Новый пароль" required>'):''}<label class="muted">${reset?'':trMarkup('<input type="checkbox" required name="consent"> Я согласен на обработку данных для создания аккаунта.')}${trMarkup("</label><button class=\"primary\">Подтвердить</button><div class=\"error\" id=\"otp-error\"></div></form>")}`);s.querySelector('form').onsubmit=async e=>{e.preventDefault();let fd=new FormData(e.target),b=e.target.querySelector('button');b.disabled=true;try{let c=state.client,r=await c.auth.verifyOtp({phone,token:String(fd.get('otp')).trim(),type:'sms'});if(r.error)throw r.error;r=reset?await c.auth.updateUser({password:fd.get('password')}):await c.auth.updateUser({data:{privacy_accepted_at:new Date().toISOString(),privacy_version:'1'}});if(r.error){await c.auth.signOut();throw r.error}closeSheet();await openAccount()}catch(err){s.querySelector('#otp-error').textContent=err.message||tr('Не удалось подтвердить номер')}finally{b.disabled=false}}}
 async function openAccount(savedSession=null){
  if(sessionLoading)return false;

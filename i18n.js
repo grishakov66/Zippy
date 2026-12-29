@@ -75,3 +75,16 @@ for(const [locale,label] of Object.entries({
  sv:'Logga in med MAX',th:'เข้าสู่ระบบด้วย MAX',tr:'MAX ile giriş yap',uk:'Увійти через MAX',
  uz:'MAX orqali kirish',vi:'Đăng nhập bằng MAX'
 })){if(ZIPPY_MESSAGES[locale])ZIPPY_MESSAGES[locale]['Войти через MAX']=label}
+
+for(const [locale,label] of Object.entries({
+ en:'Register with MAX',ar:'التسجيل عبر MAX',be:'Рэгістрацыя праз MAX',bn:'MAX দিয়ে নিবন্ধন করুন',
+ 'zh-Hans':'通过 MAX 注册','zh-Hant':'透過 MAX 註冊',cs:'Registrovat se přes MAX',da:'Registrer med MAX',
+ nl:'Registreren met MAX',fi:'Rekisteröidy MAXilla',fr:'S’inscrire avec MAX',de:'Mit MAX registrieren',
+ el:'Εγγραφή με MAX',he:'הרשמה באמצעות MAX',hi:'MAX से पंजीकरण करें',hu:'Regisztráció MAX-szal',
+ id:'Daftar dengan MAX',it:'Registrati con MAX',ja:'MAXで登録',kk:'MAX арқылы тіркелу',
+ ko:'MAX로 가입',nb:'Registrer med MAX',fa:'ثبت‌نام با MAX',pl:'Zarejestruj się przez MAX',
+ pt:'Cadastrar com MAX',ro:'Înregistrează-te cu MAX',es:'Registrarse con MAX',sw:'Jisajili na MAX',
+ sv:'Registrera med MAX',th:'สมัครผ่าน MAX',tr:'MAX ile kaydol',uk:'Реєстрація через MAX',
+ uz:'MAX orqali ro‘yxatdan o‘tish',vi:'Đăng ký bằng MAX'
+})){if(ZIPPY_MESSAGES[locale])ZIPPY_MESSAGES[locale]['Регистрация через MAX']=label}
+Object.assign(ZIPPY_MESSAGES.en,{'Номер телефона или Zippy ID':'Phone number or Zippy ID','Укажи номер с кодом страны или Zippy ID.':'Enter a phone number with country code or a Zippy ID.','Неверный логин или пароль.':'Incorrect login or password.','Для восстановления по SMS нужен номер телефона.':'A phone number is required for SMS recovery.'});

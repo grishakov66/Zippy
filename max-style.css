@@ -82,3 +82,8 @@ html[dir=rtl] .conversation-back svg{transform:scaleX(-1)}
 .max-auth .max-consent input{width:20px;height:20px;flex:0 0 20px;accent-color:var(--accent)}
 .max-auth .max-brand{display:block;width:78px;height:78px;border:0;border-radius:20px;margin-bottom:20px;background:none}
 .max-auth .max-bot-note{font-size:13px;text-align:center;color:var(--muted);overflow-wrap:anywhere}
+
+.max-auth .max-verified{color:#79cf9b;background:var(--surface);padding:12px 14px;border:1px solid var(--line);border-radius:14px;font-size:14px}
+.max-auth .max-id-label{display:grid;gap:8px;color:var(--muted);font-size:14px}
+.max-auth .max-id-label input{color:var(--text);text-align:center;letter-spacing:.08em;font-weight:700;width:100%}
+.max-auth .max-return-link{display:flex;align-items:center;justify-content:center;text-decoration:none;min-height:48px;flex:none}

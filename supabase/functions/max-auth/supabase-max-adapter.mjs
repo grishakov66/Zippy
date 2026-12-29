@@ -1,12 +1,12 @@
 // Service-only storage and real Supabase Auth session exchange. No token, raw phone,
 // service_role key or internal email magic-link is exposed to the client or logged.
-import {createHash,createHmac,randomUUID} from 'node:crypto';
+import {createHash,createHmac,randomBytes,randomUUID} from 'node:crypto';
 const fail=()=>{throw new Error('max_auth_failed')};
 function validUser(u,id,maxId,email){
  return u && u.id===id && u.email===email && u.email_confirmed_at &&
  u.app_metadata?.zippy_auth_method==='max' &&
  String(u.app_metadata?.zippy_max_user_id)===maxId &&
- /^zippy-[0-9a-f-]{36}@zippy\.invalid$/.test(email);
+ /^zippy-(?:[0-9a-f]{16}|[0-9a-f-]{36})@zippy\.invalid$/.test(email);
 }
 export function createSupabaseMaxAdapters({admin,createPublicClient,phoneHashKey}){
  if(!admin||typeof createPublicClient!=='function'||typeof phoneHashKey!=='string'||phoneHashKey.length<64)fail();
@@ -26,19 +26,20 @@ export function createSupabaseMaxAdapters({admin,createPublicClient,phoneHashKey
    if(error)fail();
    return data===true;
   },
-  async registerNew({maxUserId,phone,displayName,consentAt}){
+  async registerNew({maxUserId,phone,displayName,password,consentAt}){
    // Phone is checked once and kept as a keyed digest only. No raw phone in Auth,
    // search, or an external website. Never attach a MAX proof to an old account.
-   const email='zippy-'+randomUUID()+'@zippy.invalid';
-   const reservation=await admin.from('zippy_max_accounts').insert({max_user_id:maxUserId,email_alias:email,phone_hash:hashPhone(phone),consent_at:consentAt});
+   const email='zippy-'+randomBytes(8).toString('hex')+'@zippy.invalid';
+   const pendingId=randomUUID();
+   const reservation=await admin.from('zippy_max_accounts').insert({max_user_id:maxUserId,pending_user_id:pendingId,email_alias:email,phone_hash:hashPhone(phone),consent_at:consentAt});
    if(reservation.error)fail();
-   const created=await admin.auth.admin.createUser({email,email_confirm:true,
+   const created=await admin.auth.admin.createUser({id:pendingId,email,password,email_confirm:true,
     user_metadata:{display_name:displayName},
     app_metadata:{zippy_auth_method:'max',zippy_max_user_id:maxUserId}});
    const u=created.data?.user;
-   if(created.error||!u||!validUser(u,u.id,maxUserId,email))fail();
+   if(created.error||!u||!validUser(u,pendingId,maxUserId,email))fail();
    const linked=await admin.from('zippy_max_accounts').update({account_id:u.id})
-     .eq('max_user_id',maxUserId).eq('email_alias',email).is('account_id',null).select('account_id').single();
+     .eq('max_user_id',maxUserId).eq('email_alias',email).eq('pending_user_id',pendingId).is('account_id',null).select('account_id').single();
    if(linked.error||linked.data?.account_id!==u.id)fail();
    return {maxUserId,userId:u.id,email};
   }

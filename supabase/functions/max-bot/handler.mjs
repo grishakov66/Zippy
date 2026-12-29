@@ -36,7 +36,7 @@ export function createHandler({botToken,webhookSecret,fetchImpl=fetch}){
   const target=welcomeTarget(event);if(!target)return json(200,{status:'ignored'});
   try{
    const url=new URL(api);url.searchParams.set('user_id',target);
-   const payload={text:'Привет! Открой Zippy, чтобы войти через MAX.',attachments:[{type:'inline_keyboard',payload:{buttons:[[{type:'open_app',web_app:botUsername,text:'Открыть Zippy'}]]}}]};
+   const payload={text:'Привет! Открой мини-приложение Zippy, подтверди свой номер через MAX и создай пароль. Никогда не отправляй пароль в чат.',attachments:[{type:'inline_keyboard',payload:{buttons:[[{type:'open_app',web_app:botUsername,text:'Регистрация Zippy'}]]}}]};
    const result=await fetchImpl(url,{method:'POST',headers:{Authorization:botToken,'Content-Type':'application/json'},body:JSON.stringify(payload),signal:AbortSignal.timeout(8000),redirect:'error'});
    if(!result.ok)return json(502,{status:'upstream_error'});
    const reply=await result.json();

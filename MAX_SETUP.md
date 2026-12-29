@@ -1,48 +1,43 @@
-# Zippy mini-app for MAX
-Public mini-app URL after Pages deployment: https://grishakov66.github.io/Zippy/max.html
-Bot public username: @id540700634379_1_bot
+# Zippy — registration through MAX only
 
-## Staged, disabled deployment
-The standalone website is unchanged. The edge function max-auth and additive schema
-are deployed but registration is disabled in zippy_max_settings. The public page
-checks availability without transmitting MAX identity or phone details.
-No bot credentials are committed. Do not copy tokens into source or chat.
+- Regular site: https://grishakov66.github.io/Zippy/
+- MAX mini-app URL: https://grishakov66.github.io/Zippy/max.html
+- Open in MAX: https://max.ru/id540700634379_1_bot?startapp
 
-## Before activation
-The authorized owner must rotate any previously shared bot token and save only
-the new value as MAX_BOT_TOKEN using Supabase Edge Function Secrets. The MAX
-mini-app URL must be configured through the authorized verified MAX profile.
-Confirm data protection requirements and provider permission, and complete a
-real end-to-end test before public use. The database gate remains off until the
-deployment has been reviewed and the authorized owner requests activation.
+## Registration and sign-in
+New registrations are allowed only with a private reservation from the server's
+verified MAX contact flow. An auth.users BEFORE INSERT trigger verifies the
+short-lived reservation against the server-chosen UUID and internal email alias.
+Existing phone/password accounts are not changed.
 
-The MAX mini-app confirms the number using MAX's signed requestContact response.
-Its private table retains only a keyed phone digest for MAX deduplication, not
-the original phone, and never automatically links or overwrites an existing
-standalone account. A random non-deliverable internal email alias is used solely
-to obtain a real Supabase session. MAX profiles cannot be found by raw phone
-through the standalone site's existing phone search, and the old sign-in flow
-remains independent. The public mini-app does not persist Auth sessions across
-launches; a fresh signed MAX launch allows automatic sign-in after registration.
+The mini-app asks for consent and uses MAX Bridge's native requestContact method.
+The server independently verifies the signed launch and signed contact before
+showing the next step, and again before account creation. A one-use proof and a
+unique keyed phone digest prevent duplicate registration. Raw MAX phone numbers
+are not stored in Supabase Auth, exposed to the regular site, or used for search.
+MAX confirms the number associated with a MAX account, not physical SIM ownership.
 
-## MAX launch and chat bot (updated)
-The mini-app address is still https://grishakov66.github.io/Zippy/max.html.
-Open it from a MAX chat using https://max.ru/id540700634379_1_bot?startapp.
-The website now opens this deep link from an external browser, shows the exact
-connection state inside MAX, and lets the user retry; real sign-in stays
-unavailable until the server confirms readiness.
+After verification, choose a name and a password (12+ characters, max 64 characters
+and 72 UTF-8 bytes). The password goes over HTTPS to Supabase Auth for hashing,
+never into an ordinary application table, browser storage, or the bot chat. A
+random Zippy ID (ZP- followed by 16 hexadecimal characters) is displayed. Save the
+ID and return to the regular site to sign in with it and the password. Legacy
+accounts continue to use their original phone and password. Automatic linking
+to existing accounts is not supported. Password recovery by Zippy ID is not yet
+implemented; the existing SMS recovery remains available for legacy accounts.
 
-The new max-bot Edge Function at
-https://zxiizmvisfslosezzush.supabase.co/functions/v1/max-bot replies only to
-bot_started and private /start or /help using a native mini-app button.
-It rejects requests without a matching webhook secret and requires
-MAX_BOT_TOKEN and MAX_WEBHOOK_SECRET as server-only Edge Function secrets.
-It is deployed but is not yet configured or subscribed to MAX updates.
-The authorized owner should rotate the disclosed token, add the new token and
-a separate random 32+ character webhook secret to Supabase Edge Function Secrets,
-and register the webhook with the official API. The included
-supabase/functions/max-bot/connect.mjs script can register a new subscription
-from a trusted local machine, using environment variables and no printed tokens.
-It refuses to modify existing subscriptions. The auth database gate must remain
-disabled until the authorized owner confirms the new credential, provider
-permissions, and requests activation and real end-to-end testing.
+## Activation
+The new MAX endpoint and the database registration guard are deployed. As long
+as the server gate remains disabled, no new registrations can be completed.
+The authorized owner must rotate any previously shared bot token and store only
+the new value as MAX_BOT_TOKEN in Supabase Edge Function Secrets. Confirm the
+authorized MAX provider and data-use permissions before setting the service gate
+to enabled, then perform a real end-to-end test. Never copy the token to the browser
+or source files.
+
+Optional bot welcome replies require MAX_WEBHOOK_SECRET (a separate random string
+of at least 32 characters) and the official webhook subscription. The deployed
+max-bot endpoint is https://zxiizmvisfslosezzush.supabase.co/functions/v1/max-bot.
+The connect.mjs helper registers an initial subscription using local environment
+variables only and refuses to replace existing subscriptions. The native mini-app
+button can open the registration page without a webhook.

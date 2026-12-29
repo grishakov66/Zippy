@@ -284,7 +284,7 @@ async function startOAuth(provider){
 const isMaxMiniApp = () => window.ZIPPY_CONFIG?.maxMiniAppMode === true;
 const maxInitData = () => {try{const data=window.WebApp?.initData;return typeof data==='string'&&data.length<=32000?data:''}catch{return ''}};
 const maxHasContact = () => {try{return typeof window.WebApp?.requestContact==='function'}catch{return false}};
-let maxBusy=false,maxRegistration=false,maxConnectionState='idle';
+let maxBusy=false,maxRegistration=false,maxConnectionState='idle',maxProof=null,maxProofExpires=0,maxLoginId='';
 async function maxRequest(action,timeout=6500){
  const controller=typeof AbortController==='function'?new AbortController():null;
  const timer=controller?setTimeout(()=>controller.abort(),timeout):null;
@@ -319,83 +319,87 @@ async function retryMaxConnection(){
  maxConnectionState='checking';renderMaxAuth();
  const ready=await checkMaxAvailability();
  renderMaxAuth();
- if(ready&&!maxRegistration)await runMaxAuth('login',null);
+ if(ready&&!maxRegistration)await runMaxAuth('lookup',null);
+}
+const ZIPPY_WEB='https://grishakov66.github.io/Zippy/';
+const validZippyId=x=>typeof x==='string'&&/^ZP-[0-9A-F]{16}$/.test(x);
+function validNewPassword(x){return typeof x==='string'&&x.length>=12&&x.length<=64&&new TextEncoder().encode(x).length<=72&&!x.includes('\0')}
+const clearMaxProof=()=>{maxProof=null;maxProofExpires=0};
+function showMaxComplete(){
+ clearMaxProof();
+ root.innerHTML=`<main class="auth max-auth"><div class="title"><img class="max-brand" src="icon.svg" alt="Zippy"><h1>${h(tr('Аккаунт готов'))}</h1><p>${h(tr('На сайте Zippy войди с этим ID и своим паролем.'))}</p></div><label class="max-id-label">${h(tr('Твой Zippy ID'))}<input id="max-login-id" readonly value="${h(maxLoginId)}" aria-label="Zippy ID"></label><button type="button" class="secondary" id="max-copy-id">${h(tr('Скопировать ID'))}</button><a class="primary max-return-link" id="max-return" href="${ZIPPY_WEB}">${h(tr('Вернуться в Zippy'))}</a><p class="max-privacy">${ico('shield')}<span>${h(tr('Сохрани ID. Пароль никому не сообщай.'))}</span></p>${authLanguagePicker()}</main>`;
+ const field=$('#max-login-id'),copy=$('#max-copy-id'),link=$('#max-return');
+ if(copy)copy.onclick=async()=>{try{await navigator.clipboard.writeText(maxLoginId);toast(tr('ID скопирован'))}catch{field?.focus();field?.select()}};
+ if(link)link.onclick=e=>{try{if(typeof window.WebApp?.openLink==='function'){window.WebApp.openLink(ZIPPY_WEB);e.preventDefault()}}catch{}};
+ const lang=$('#auth-language');if(lang)lang.onchange=()=>{if(chooseLanguage(lang.value))showMaxComplete()};
 }
 function renderMaxAuth(message=''){
- const registration=maxRegistration,inside=!!maxInitData(),url=maxLaunchUrl();
+ if(validZippyId(maxLoginId)){showMaxComplete();return}
+ if(maxProof&&Date.now()>maxProofExpires){clearMaxProof();message=tr('Время подтверждения истекло. Подтверди номер ещё раз.')}
+ const registration=maxRegistration,inside=!!maxInitData(),url=maxLaunchUrl(),passwordStep=registration&&!!maxProof;
  const enabled=maxReady()&&!restoringSession&&!maxBusy;
  const checking=restoringSession||maxConnectionState==='checking'||maxBusy;
- const missingContact=registration&&!maxHasContact();
- const canRegister=registration&&enabled&&!missingContact;
- const formFields=canRegister?'<input name="name" autocomplete="name" maxlength="60" required placeholder="'+h(tr('Имя'))+'"><label class="max-consent"><input type="checkbox" name="consent" required><span>'+h(tr('Согласен на обработку номера телефона и идентификатора MAX для регистрации в этом мини-приложении.'))+'</span></label>':'';
- let label=registration?'Передать номер телефона':'Войти через MAX',mode='submit';
+ const missingContact=registration&&!passwordStep&&!maxHasContact();
+ const formFields=registration&&enabled&&!missingContact?(passwordStep?
+ '<div class="max-verified">'+h(tr('Номер подтверждён через MAX'))+'</div><input name="name" autocomplete="name" maxlength="60" required placeholder="'+h(tr('Имя'))+'"><input type="password" name="password" autocomplete="new-password" minlength="12" maxlength="64" required placeholder="'+h(tr('Создай пароль'))+'"><input type="password" name="confirm" autocomplete="new-password" minlength="12" maxlength="64" required placeholder="'+h(tr('Повтори пароль'))+'"><p class="max-privacy">'+h(tr('Пароль: от 12 символов.'))+'</p>':
+ '<label class="max-consent"><input type="checkbox" name="consent" required><span>'+h(tr('Согласен на обработку номера телефона и идентификатора MAX для регистрации в этом мини-приложении.'))+'</span></label>'):'';
+ let label=registration?(passwordStep?'Создать аккаунт':'Подтвердить номер'):'Продолжить через MAX',mode='submit';
  if(!inside){label='Открыть в MAX';mode='launch'}
  else if(checking){label='Подключение…';mode='wait'}
  else if(!enabled){label='Проверить подключение';mode='retry'}
  else if(missingContact){label='Повторить';mode='reload'}
  const statusText=message||(!inside?tr('Открой Zippy в боте MAX.'):checking?tr('Подключение…'):maxConnectionState==='offline'?tr('Не удалось подключиться к серверу Zippy.'):window.ZIPPY_CONFIG?.maxAuthEnabled!==true?tr('Вход ещё не активирован владельцем Zippy.'):!state.client?tr('Не удалось подключиться к серверу Zippy.'):missingContact?tr('MAX не поддерживает передачу номера. Обнови приложение.'):'');
- root.innerHTML=`<main class="auth max-auth"><div class="title"><img class="max-brand" src="icon.svg" alt="Zippy"><h1>${h(tr(registration?'Создать аккаунт':'Привет, это Zippy'))}</h1><p>${h(tr(registration?'Подтверди свой номер телефона через MAX.':'Войди через свой аккаунт MAX.'))}</p></div><form id="max-auth-form">${formFields}<button id="max-main-button" type="${mode==='submit'?'submit':'button'}" class="primary max-button" ${mode==='wait'||(mode==='launch'&&!url)?'disabled':''}>${h(tr(label))}</button><div class="status" id="auth-status" role="status" aria-live="polite">${h(statusText)}</div></form><p class="max-privacy">${ico('shield')}<span>${h(tr('Номер и идентификатор MAX нужны только для входа в это мини-приложение. Переписка не передаётся.'))}</span></p>${authLanguagePicker()}</main>`;
+ const title=registration?(passwordStep?'Создай пароль':'Подтверди свой номер'):'Привет, это Zippy';
+ const description=registration?(passwordStep?'Пароль нужен для входа на обычном сайте Zippy.':'MAX передаст только номер, привязанный к твоему аккаунту.'):'Зарегистрируйся в Zippy через MAX.';
+ root.innerHTML=`<main class="auth max-auth"><div class="title"><img class="max-brand" src="icon.svg" alt="Zippy"><h1>${h(tr(title))}</h1><p>${h(tr(description))}</p></div><form id="max-auth-form">${formFields}<button id="max-main-button" type="${mode==='submit'?'submit':'button'}" class="primary max-button" ${mode==='wait'||(mode==='launch'&&!url)?'disabled':''}>${h(tr(label))}</button><div class="status" id="auth-status" role="status" aria-live="polite">${h(statusText)}</div></form>${passwordStep&&!checking?'<button class="link" type="button" id="max-reverify">'+h(tr('Подтвердить номер заново'))+'</button>':''}<p class="max-privacy">${ico('shield')}<span>${h(tr('Номер не передаётся на обычный сайт Zippy.'))}</span></p>${authLanguagePicker()}</main>`;
  const b=$('#max-main-button');
  if(b&&mode==='launch')b.onclick=()=>{if(url)location.href=url};
  if(b&&mode==='retry')b.onclick=retryMaxConnection;
  if(b&&mode==='reload')b.onclick=()=>location.reload();
+ const redo=$('#max-reverify');if(redo)redo.onclick=()=>{clearMaxProof();renderMaxAuth()};
  const f=$('#max-auth-form');
  if(f)f.onsubmit=async e=>{
-  e.preventDefault();
-  if(mode!=='submit'||!maxReady()||maxBusy||restoringSession)return;
-  if(!maxRegistration){await runMaxAuth('login',null);return}
-  if(!maxHasContact())return;
-  const fd=new FormData(e.currentTarget),displayName=String(fd.get('name')||'').trim();
-  if(!displayName||displayName.length>60||fd.get('consent')!=='on')return;
-  await runMaxAuth('register',{displayName,consent:true});
+  e.preventDefault();if(mode!=='submit'||!maxReady()||maxBusy||restoringSession)return;
+  if(!maxRegistration){await runMaxAuth('lookup',null);return}
+  const fd=new FormData(e.currentTarget);
+  if(!passwordStep){if(!maxHasContact()||fd.get('consent')!=='on')return;await runMaxAuth('verify_contact',{consent:true});return}
+  const name=String(fd.get('name')||'').trim(),password=String(fd.get('password')||'');
+  if(!name||name.length>60||!validNewPassword(password)||password!==fd.get('confirm')){const status=$('#auth-status');if(status)status.textContent=tr('Проверь имя и пароль. Пароли должны совпадать.');return}
+  await runMaxAuth('register',{displayName:name,password});
  };
  const lang=$('#auth-language');if(lang)lang.onchange=()=>{if(chooseLanguage(lang.value))renderMaxAuth()};
 }
 async function runMaxAuth(action,registration){
- if(!maxReady()||maxBusy||restoringSession||state.user||(action==='register'&&!maxHasContact()))return false;
- maxBusy=true;
- const status=$('#auth-status'),form=$('#max-auth-form');
- if(form)form.querySelector('button').disabled=true;
- if(status)status.textContent=tr('Подключение…');
- const c=state.client,initData=maxInitData();
- let failure='',automatic=action==='auto';
+ if(!maxReady()||maxBusy||restoringSession||!['lookup','verify_contact','register'].includes(action))return false;
+ if(action==='verify_contact'&&(!maxHasContact()||registration?.consent!==true))return false;
+ if(action==='register'&&(!maxProof||Date.now()>maxProofExpires||!validNewPassword(registration?.password)||typeof registration?.displayName!=='string'||!registration.displayName.trim())){clearMaxProof();renderMaxAuth(tr('Время подтверждения истекло. Подтверди номер ещё раз.'));return false}
+ maxBusy=true;renderMaxAuth();let failure='';
  try{
-  const request={action:automatic?'login':action,initData};
-  if(action==='register'){
-   if(!registration||registration.consent!==true||typeof registration.displayName!=='string'||!registration.displayName.trim()||registration.displayName.length>60)throw Error('consent');
-   // The native contact prompt is invoked only from an explicit user's action.
+  const request={action,initData:maxInitData()};
+  let proof;
+  if(action==='verify_contact'){
    const contact=await window.WebApp.requestContact();
    if(!contact||typeof contact.phone!=='string'||typeof contact.authDate!=='string'||typeof contact.hash!=='string')throw Error('cancelled');
-   request.contact={phone:contact.phone,authDate:contact.authDate,hash:contact.hash};
-   request.displayName=registration.displayName.trim();
-   request.consent=true;
+   proof={phone:contact.phone,authDate:contact.authDate,hash:contact.hash};
+   request.contact=proof;request.consent=true;
+  }else if(action==='register'){
+   request.contact=maxProof;request.consent=true;request.displayName=registration.displayName.trim();request.password=registration.password;
   }
-  const data=await maxRequest(request,10000);
-  if(data.status==='disabled'){window.ZIPPY_CONFIG.maxAuthEnabled=false;maxConnectionState='disabled';return false}
-  if(data.status==='already_registered'){maxRegistration=false;failure=tr('Аккаунт уже зарегистрирован. Войди через MAX.');return false}
-  if(data.status==='needs_contact'&&action!=='register'){maxRegistration=true;return false}
-  if(data.status!=='authenticated'||typeof data.session?.access_token!=='string'||typeof data.session?.refresh_token!=='string'||typeof data.userId!=='string')throw Error('server');
-  const result=await c.auth.setSession({access_token:data.session.access_token,refresh_token:data.session.refresh_token});
-  const u=result.data?.user;
-  if(result.error||!u||u.id!==data.userId||u.app_metadata?.zippy_auth_method!=='max'){
-   await c.auth.signOut({scope:'local'});throw Error('session');
-  }
-  try{
-   if(!await openAccount())throw Error('session');
-  }catch{await c.auth.signOut({scope:'local'});throw Error('session')}
-  maxRegistration=false;
-  if(automatic)toast(tr('Вход выполнен автоматически'),2000,true);
-  return true;
+  const result=await maxRequest(request,10000);
+  if(result.status==='disabled'){window.ZIPPY_CONFIG.maxAuthEnabled=false;maxConnectionState='disabled';clearMaxProof();return false}
+  if(result.status==='needs_contact'&&action==='lookup'){maxRegistration=true;return false}
+  if(result.status==='verified'&&action==='verify_contact'&&proof){maxProof=proof;maxProofExpires=Date.now()+240000;maxRegistration=true;return true}
+  if(result.status==='registered'&&validZippyId(result.loginId)){maxLoginId=result.loginId;maxRegistration=false;clearMaxProof();return true}
+  throw Error('server');
  }catch(err){
-  if(!automatic)failure=tr(err.message==='cancelled'?'Номер телефона не был передан.':'Не удалось войти через MAX. Попробуй ещё раз.');
+  if(action==='register')clearMaxProof();
+  failure=tr(err.message==='cancelled'?'Номер телефона не был передан.':action==='register'?'Не удалось создать аккаунт. Подтверди номер ещё раз.':'Не удалось подтвердить номер. Попробуй ещё раз.');
   return false;
- }finally{maxBusy=false;if(!state.user)renderMaxAuth(failure)}
+ }finally{maxBusy=false;renderMaxAuth(failure)}
 }
 
-function renderAuth(message=''){if(isMaxMiniApp()){renderMaxAuth(message);return}const mode=state.authMode,reg=mode==='register',reset=mode==='reset';root.innerHTML=`<main class="auth"><div class="title"><img class="brand" src="icon.svg" alt="Zippy"><h1>${reg?tr('Создать аккаунт'):reset?tr('Восстановление'):tr('Привет, это Zippy')}</h1><p>${reg?tr('Зарегистрируй номер телефона.'):reset?tr('Для восстановления нужен доступ к номеру.'):tr('Войди, чтобы продолжить общение.')}</p></div><form id="auth-form">${reg?trMarkup('<input name="name" placeholder="Имя" autocomplete="name" required maxlength="60">'):''}${trMarkup("<input name=\"phone\" type=\"tel\" autocomplete=\"tel\" placeholder=\"+7 999 000-00-00\" required aria-label=\"Номер телефона\">")}${reset?'':'<input name="password" type="password" minlength="8" autocomplete="'+(reg?'new-password':'current-password')+trMarkup('" placeholder="Пароль" required>')}<button class="primary" type="submit">${reg?tr('Зарегистрироваться'):reset?tr('Отправить код'):tr('Войти')}</button><div class="status" id="auth-status" role="status">${h(message)}</div></form><div class="split"><button class="link" data-act="auth:${reg||reset?'login':'register'}">${reg||reset?tr('Вход'):tr('Регистрация')}</button>${!reg&&!reset?trMarkup('<button class="link" data-act="auth:reset">Забыл пароль?</button>'):''}</div></main>`;$('.auth').insertAdjacentHTML('beforeend',oauthButtons()+authLanguagePicker());$('#auth-form').onsubmit=authSubmit;$('#auth-form').querySelector('button').disabled=restoringSession;const lang=$('#auth-language');if(lang)lang.onchange=()=>{if(chooseLanguage(lang.value))renderAuth()}}
+function renderAuth(message=''){renderMaxAuth(message)}
 function normalizePhone(raw){let s=String(raw).trim().replace(/[\s()-]/g,'');if(/^8\d{10}$/.test(s))s='+7'+s.slice(1);if(/^7\d{10}$/.test(s))s='+'+s;return /^\+[1-9]\d{7,14}$/.test(s)?s:null}
-async function authSubmit(e){e.preventDefault();if(restoringSession||oauthPending)return;const f=e.currentTarget,fd=new FormData(f),phone=normalizePhone(fd.get('phone')),status=$('#auth-status'),b=f.querySelector('button');if(!phone){status.textContent=tr('Укажи номер с кодом страны.');return}if(!state.client){status.textContent=tr('Не удалось подключиться к серверу. Проверь интернет.');return}b.disabled=true;status.textContent=tr('Подключение…');try{let c=state.client,mode=state.authMode;if(mode==='reset'){let r=await c.auth.signInWithOtp({phone,options:{shouldCreateUser:false}});if(r.error)throw r.error;await otpFlow(phone,true);return}let r=mode==='register'?await c.auth.signUp({phone,password:fd.get('password'),options:{data:{display_name:fd.get('name')}}}):await c.auth.signInWithPassword({phone,password:fd.get('password')});if(r.error)throw r.error;if(mode==='register'){if(r.data.session){await c.auth.signOut();throw new Error(tr('Для регистрации нужно SMS-подтверждение на сервере.'))}await otpFlow(phone,false);return}if(!r.data.session)throw new Error(tr('Номер не подтверждён.'));await openAccount()}catch(err){status.textContent=/invalid login credentials/i.test(err.message)?tr('Неверный номер или пароль.'):/fetch|network/i.test(err.message)?tr('Нет соединения с сервером.'):err.message||tr('Ошибка входа')}finally{b.disabled=false}}
-async function otpFlow(phone,reset){const s=sheet(tr('Подтверждение номера'),`${trMarkup("<form id=\"otp-form\"><p class=\"muted\">Введи код из SMS.</p><input name=\"otp\" inputmode=\"numeric\" autocomplete=\"one-time-code\" placeholder=\"Код подтверждения\" required>")}${reset?trMarkup('<input name="password" type="password" minlength="8" autocomplete="new-password" placeholder="Новый пароль" required>'):''}<label class="muted">${reset?'':trMarkup('<input type="checkbox" required name="consent"> Я согласен на обработку данных для создания аккаунта.')}${trMarkup("</label><button class=\"primary\">Подтвердить</button><div class=\"error\" id=\"otp-error\"></div></form>")}`);s.querySelector('form').onsubmit=async e=>{e.preventDefault();let fd=new FormData(e.target),b=e.target.querySelector('button');b.disabled=true;try{let c=state.client,r=await c.auth.verifyOtp({phone,token:String(fd.get('otp')).trim(),type:'sms'});if(r.error)throw r.error;r=reset?await c.auth.updateUser({password:fd.get('password')}):await c.auth.updateUser({data:{privacy_accepted_at:new Date().toISOString(),privacy_version:'1'}});if(r.error){await c.auth.signOut();throw r.error}closeSheet();await openAccount()}catch(err){s.querySelector('#otp-error').textContent=err.message||tr('Не удалось подтвердить номер')}finally{b.disabled=false}}}
 async function openAccount(savedSession=null){
  if(sessionLoading)return false;
  sessionLoading=true;
@@ -453,7 +457,7 @@ async function initialize(){
   restoringSession=false;
   if(!state.user){const f=$('#auth-form');if(f)f.querySelector('button').disabled=false;document.querySelectorAll('.oauth-button').forEach(b=>b.disabled=false);if(failure){const status=$('#auth-status');if(status)status.textContent=failure}}
  }
- if(isMaxMiniApp()&&!state.user){if(window.ZIPPY_CONFIG?.maxAuthCheckServer===true&&maxInitData()){maxConnectionState='checking';renderMaxAuth();await checkMaxAvailability()}renderMaxAuth(failure);if(maxReady())await runMaxAuth('auto',null)}
+ if(isMaxMiniApp()&&!state.user){if(window.ZIPPY_CONFIG?.maxAuthCheckServer===true&&maxInitData()){maxConnectionState='checking';renderMaxAuth();await checkMaxAvailability()}renderMaxAuth(failure);if(maxReady())await runMaxAuth('lookup',null)}
  clearInterval(refreshTimer);refreshTimer=setInterval(()=>{if(!state.user)return;if(state.route==='chat'||state.route==='roomchat')loadMessages();else if(['chats','search'].includes(state.route))refreshInbox()},4000);setInterval(beat,30000)
 }
 async function beat(){if(!state.user||state.demo||document.hidden)return;try{let c=state.client;await c.from('zippy_presence').upsert({user_id:state.user.id,last_seen:new Date().toISOString()});let {data,error}=await c.from('zippy_roles').select('role,blocked,premium,verified').eq('user_id',state.user.id).single();if(!error&&data){if(data.blocked){await c.auth.signOut();return}Object.assign(state.user,data)}}catch{}}
