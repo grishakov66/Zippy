@@ -98,3 +98,10 @@ Object.assign(ZIPPY_MESSAGES.en,{
  'Не удалось создать аккаунт. Подтверди номер ещё раз.':'Could not create the account. Verify your number again.',
  'Не удалось подтвердить номер. Попробуй ещё раз.':'Could not verify the number. Try again.'
 });
+
+Object.assign(ZIPPY_MESSAGES.en,{
+ 'Сеанс MAX истёк. Закрой и заново открой мини-приложение.':'Your MAX session expired. Close and reopen the mini app.',
+ 'Не удалось проверить данные запуска MAX. Закрой и заново открой мини-приложение.':'Could not verify MAX launch data. Close and reopen the mini app.',
+ 'Не удалось проверить аккаунт Zippy. Попробуй ещё раз.':'Could not check your Zippy account. Try again.',
+ 'Не удалось подключить аккаунт MAX. Попробуй ещё раз.':'Could not connect your MAX account. Try again.'
+});

@@ -13,7 +13,7 @@ export function createSupabaseMaxAdapters({admin,createPublicClient,phoneHashKey
  const hashPhone=phone=>createHmac('sha256',phoneHashKey).update(phone).digest('hex');
  async function find(maxId){
   const {data,error}=await admin.from('zippy_max_accounts').select('max_user_id,account_id,email_alias').eq('max_user_id',maxId).maybeSingle();
-  if(error)fail();
+  if(error)throw new Error('lookup_failed');
   if(!data)return null;
   if(!data.account_id)fail(); // Pending reservation is intentionally not an account.
   return {maxUserId:data.max_user_id,userId:data.account_id,email:data.email_alias};

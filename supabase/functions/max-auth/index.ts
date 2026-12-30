@@ -10,6 +10,8 @@ const headers={
  'Access-Control-Allow-Origin':origin,'Access-Control-Allow-Headers':'apikey, content-type, authorization, x-client-info',
  'Access-Control-Allow-Methods':'POST, OPTIONS','Vary':'Origin'
 };
+// Diagnostics never include launch data, phone, token, password, or user identifiers.
+const proofCodes=new Set(['launch_format','launch_signature','launch_expired','launch_user','launch_query','proof_invalid','proof_format','proof_expired','contact_expired','contact_signature','lookup_failed']);
 const response=(body:unknown,status=200)=>new Response(JSON.stringify(body),{status,headers});
 async function readJson(req:Request){
  if(Number(req.headers.get('content-length')||0)>maxBytes||!req.body)throw Error('body');
@@ -33,7 +35,7 @@ Deno.serve(async req=>{
  if(!body||typeof body!=='object')return response({status:'failed'},400);
  const availability=body.action==='availability';
  // An unset credential does not even query the private database.
- const botToken=Deno.env.get('MAX_BOT_TOKEN');
+ const botToken=Deno.env.get('MAX_BOT_TOKEN')?.trim();
  if(!botToken)return response({status:'disabled'},availability?200:503);
  try{
   const url=Deno.env.get('SUPABASE_URL')||'';
@@ -50,5 +52,9 @@ Deno.serve(async req=>{
   const adapters=createSupabaseMaxAdapters({admin,createPublicClient:()=>createClient(url,publicKey,{auth}),phoneHashKey:settings.data.phone_hash_key});
   const authenticate=createMaxAuthService({enabled:true,botToken,...adapters});
   return response(await authenticate(body));
- }catch{return response({status:'failed'},400)}
+ }catch(error){
+  const code=error instanceof Error&&proofCodes.has(error.message)?error.message:'auth_failed';
+  console.warn('ZIPPY_MAX_AUTH: '+code);
+  return response({status:'failed',code},400);
+ }
 });

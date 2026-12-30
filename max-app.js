@@ -295,7 +295,7 @@ async function maxRequest(action,timeout=6500){
   if(endpoint.protocol!=='https:')throw Error('disabled');
   const r=await fetch(endpoint.href,{method:'POST',headers:{'Content-Type':'application/json',apikey:ZIPPY_CONFIG.publishableKey},body:JSON.stringify(action),cache:'no-store',credentials:'omit',...(controller?{signal:controller.signal}:{})});
   const data=await r.json();
-  if(!r.ok&&data?.status!=='disabled')throw Error('server');
+  if(!r.ok&&data?.status!=='disabled')throw Error(['launch_format','launch_signature','launch_expired','launch_user','launch_query','contact_expired','contact_signature','lookup_failed'].includes(data?.code)?data.code:'server');
   return data;
  }finally{if(timer!==null)clearTimeout(timer)}
 }
@@ -395,7 +395,14 @@ async function runMaxAuth(action,registration){
   throw Error('server');
  }catch(err){
   if(action==='register')clearMaxProof();
-  failure=tr(err.message==='cancelled'?'Номер телефона не был передан.':action==='register'?'Не удалось создать аккаунт. Подтверди номер ещё раз.':'Не удалось подтвердить номер. Попробуй ещё раз.');
+  const code=err?.message;
+  failure=tr(code==='cancelled'?'Номер телефона не был передан.':
+   code==='launch_expired'?'Сеанс MAX истёк. Закрой и заново открой мини-приложение.':
+   ['launch_format','launch_signature','launch_user','launch_query'].includes(code)?'Не удалось проверить данные запуска MAX. Закрой и заново открой мини-приложение.':
+   code==='lookup_failed'?'Не удалось проверить аккаунт Zippy. Попробуй ещё раз.':
+   action==='register'?'Не удалось создать аккаунт. Подтверди номер ещё раз.':
+   action==='lookup'?'Не удалось подключить аккаунт MAX. Попробуй ещё раз.':'Не удалось подтвердить номер. Попробуй ещё раз.');
+  if(['launch_format','launch_signature','launch_expired','launch_user','launch_query','contact_expired','contact_signature','lookup_failed'].includes(code))failure+=' ('+({'launch_format':'MAX-11','launch_signature':'MAX-12','launch_expired':'MAX-13','launch_user':'MAX-14','launch_query':'MAX-15','contact_expired':'MAX-16','contact_signature':'MAX-17','lookup_failed':'MAX-18'}[code])+')';
   return false;
  }finally{maxBusy=false;renderMaxAuth(failure)}
 }
