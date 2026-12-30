@@ -3,6 +3,12 @@
 import {createClient} from 'npm:@supabase/supabase-js@2.121.0';
 import {createMaxAuthService} from './max-auth-service.mjs';
 import {createSupabaseMaxAdapters} from './supabase-max-adapter.mjs';
+import {verificationSelfTest} from './validate-max.mjs';
+let cryptoReady=false;
+try{
+ cryptoReady=verificationSelfTest();
+ console.info('ZIPPY_MAX_SELFTEST: passed; global_buffer='+((globalThis as {Buffer?:unknown}).Buffer===undefined?'absent':'present'));
+}catch{console.error('ZIPPY_MAX_SELFTEST: failed')}
 const origin='https://grishakov66.github.io';
 const maxBytes=48_000;
 const headers={
@@ -36,7 +42,8 @@ Deno.serve(async req=>{
  const availability=body.action==='availability';
  // An unset credential does not even query the private database.
  const botToken=Deno.env.get('MAX_BOT_TOKEN')?.trim();
- if(!botToken)return response({status:'disabled'},availability?200:503);
+ if(!botToken||!cryptoReady)return response({status:'disabled'},availability?200:503);
+ let stage='settings';
  try{
   const url=Deno.env.get('SUPABASE_URL')||'';
   const secret=keyFromEnv('SUPABASE_SECRET_KEYS','SUPABASE_SERVICE_ROLE_KEY');
@@ -49,12 +56,15 @@ Deno.serve(async req=>{
   if(availability)return response({status:'ready'});
   // Only the configured mini-app origin can send signed initData.
   if(req.headers.get('origin')!==origin)return response({status:'failed'},403);
+  stage='adapter';
   const adapters=createSupabaseMaxAdapters({admin,createPublicClient:()=>createClient(url,publicKey,{auth}),phoneHashKey:settings.data.phone_hash_key});
   const authenticate=createMaxAuthService({enabled:true,botToken,...adapters});
+  stage='authenticate';
   return response(await authenticate(body));
  }catch(error){
   const code=error instanceof Error&&proofCodes.has(error.message)?error.message:'auth_failed';
-  console.warn('ZIPPY_MAX_AUTH: '+code);
+  const kind=error instanceof ReferenceError?'reference':error instanceof TypeError?'type':error instanceof Error?'error':'unknown';
+  console.warn('ZIPPY_MAX_AUTH: '+code+'; stage='+stage+'; kind='+kind);
   return response({status:'failed',code},400);
  }
 });

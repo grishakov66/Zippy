@@ -8,7 +8,11 @@ const MAX_INPUT = 32000;
 const fail = (code = 'proof_invalid') => { throw new Error(code); };
 function hmac(key, value) { return createHmac('sha256', key).update(value, 'utf8').digest(); }
 function equalHash(given, expected) {
-  return typeof given === 'string' && HEX.test(given) && timingSafeEqual(Buffer.from(given, 'hex'), expected);
+  if (typeof given !== 'string' || !HEX.test(given)) return false;
+  // Use standard typed arrays: Deno does not guarantee a global Node Buffer.
+  const bytes = new Uint8Array(32);
+  for (let i=0;i<32;i++) bytes[i]=Number.parseInt(given.slice(2*i,2*i+2),16);
+  return timingSafeEqual(bytes, expected);
 }
 function fresh(timestamp, now, maxAge, code='proof_expired') {
   if (typeof timestamp !== 'string' || !/^\d{10}(?:\d{3})?$/.test(timestamp)) fail('proof_format');
@@ -73,4 +77,18 @@ export function verifyContact(contact, launch, botToken, { now = Date.now(), max
   const message = 'authDate=' + contact.authDate + '\nphone=' + phone + '\nuserId=' + launch.maxUserId;
   if (!equalHash(contact.hash, hmac(botToken,message))) fail('contact_signature');
   return Object.freeze({ maxUserId: launch.maxUserId, phone: '+' + phone, proofTime: contact.authDate });
+}
+
+// Fixed synthetic, non-production vector; never touches Auth, real MAX identities or the stored token.
+// Run in the deployed runtime to catch missing globals and crypto compatibility errors.
+export function verificationSelfTest(){
+  const token='zippy-self-test-only-not-production',now=1800000000000;
+  const raw='auth_date=1800000000&query_id=self-test&user=%7B%22id%22%3A42%7D&hash=80ea8fcf0d1b32b571edd548047a582c689d593d6fe7500d90668b8cdc8f1245';
+  const launch=verifyLaunch(raw,token,{now});
+  const contact=verifyContact({phone:'+79000000000',authDate:'1800000000',hash:'e4474560c0d87a02de77d1368466fd19512dfd3bfc5622759dcda2e797968e17'},launch,token,{now});
+  if(launch.maxUserId!=='42'||contact.maxUserId!=='42'||contact.phone!=='+79000000000')throw Error('selftest');
+  let rejected=false;
+  try{verifyLaunch(raw.replace('self-test','self-fail'),token,{now})}catch(e){rejected=e?.message==='launch_signature'}
+  if(!rejected)throw Error('selftest');
+  return true;
 }
