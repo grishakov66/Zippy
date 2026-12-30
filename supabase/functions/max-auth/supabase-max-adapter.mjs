@@ -20,6 +20,11 @@ export function createSupabaseMaxAdapters({admin,createPublicClient,phoneHashKey
  }
  const store={
   find,
+  async phoneExists(phone){
+   const {data,error}=await admin.rpc('zippy_max_phone_exists',{p_hash:hashPhone(phone)});
+   if(error||typeof data!=='boolean')fail();
+   return data;
+  },
   async claimProof(queryId,maxId){
    const proofHash=createHash('sha256').update(queryId).digest('hex');
    const {data,error}=await admin.rpc('zippy_max_claim_proof',{p_hash:proofHash,p_max_id:maxId});
@@ -32,7 +37,10 @@ export function createSupabaseMaxAdapters({admin,createPublicClient,phoneHashKey
    const email='zippy-'+randomBytes(8).toString('hex')+'@zippy.invalid';
    const pendingId=randomUUID();
    const reservation=await admin.from('zippy_max_accounts').insert({max_user_id:maxUserId,pending_user_id:pendingId,email_alias:email,phone_hash:hashPhone(phone),consent_at:consentAt});
-   if(reservation.error)fail();
+   if(reservation.error){
+    if(reservation.error.code==='23505'&&await store.phoneExists(phone))throw new Error('phone_registered');
+    fail();
+   }
    const created=await admin.auth.admin.createUser({id:pendingId,email,password,email_confirm:true,
     user_metadata:{display_name:displayName},
     app_metadata:{zippy_auth_method:'max',zippy_max_user_id:maxUserId}});

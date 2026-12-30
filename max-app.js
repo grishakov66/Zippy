@@ -286,7 +286,7 @@ async function startOAuth(provider){
 const isMaxMiniApp = () => window.ZIPPY_CONFIG?.maxMiniAppMode === true;
 const maxInitData = () => {try{const data=window.WebApp?.initData;return typeof data==='string'&&data.length<=32000?data:''}catch{return ''}};
 const maxHasContact = () => {try{return typeof window.WebApp?.requestContact==='function'}catch{return false}};
-let maxBusy=false,maxRegistration=false,maxConnectionState='idle',maxProof=null,maxProofExpires=0,maxLoginId='';
+let maxBusy=false,maxRegistration=false,maxConnectionState='idle',maxProof=null,maxProofExpires=0,maxLoginId='',maxAlreadyRegistered=false,maxReturnTimer=null;
 async function maxRequest(action,timeout=6500){
  const controller=typeof AbortController==='function'?new AbortController():null;
  const timer=controller?setTimeout(()=>controller.abort(),timeout):null;
@@ -335,7 +335,17 @@ function showMaxComplete(){
  if(link)link.onclick=e=>{try{if(typeof window.WebApp?.openLink==='function'){window.WebApp.openLink(ZIPPY_WEB);e.preventDefault()}}catch{}};
  const lang=$('#auth-language');if(lang)lang.onchange=()=>{if(chooseLanguage(lang.value))showMaxComplete()};
 }
+function showMaxDuplicate(){
+ clearMaxProof();
+ const ownId=validZippyId(maxLoginId);
+ const target=ZIPPY_WEB+(ownId?'#zippy-login='+maxLoginId:'');
+ root.innerHTML=`<main class="auth max-auth"><div class="title"><img class="max-brand" src="icon.svg" alt="Zippy"><h1 role="status">${h(tr('Этот номер уже зарегистрирован'))}</h1><p>${h(tr('Войди в существующий аккаунт. Сейчас откроется сайт Zippy.'))}</p></div>${ownId?'<label class="max-id-label">'+h(tr('Твой Zippy ID'))+'<input readonly aria-label="Zippy ID" value="'+h(maxLoginId)+'"></label>':''}<a class="primary max-return-link" id="max-duplicate-return" href="${target}">${h(tr('Вернуться в Zippy'))}</a></main>`;
+ const open=()=>{if(maxReturnTimer!==null){clearTimeout(maxReturnTimer);maxReturnTimer=null}try{if(typeof window.WebApp?.openLink==='function'){window.WebApp.openLink(target);return}}catch{}location.href=target};
+ const link=$('#max-duplicate-return');if(link)link.onclick=e=>{e.preventDefault();open()};
+ if(maxReturnTimer===null)maxReturnTimer=setTimeout(open,2500);
+}
 function renderMaxAuth(message=''){
+ if(maxAlreadyRegistered){showMaxDuplicate();return}
  if(validZippyId(maxLoginId)){showMaxComplete();return}
  if(maxProof&&Date.now()>maxProofExpires){clearMaxProof();message=tr('Время подтверждения истекло. Подтверди номер ещё раз.')}
  const registration=maxRegistration,inside=!!maxInitData(),url=maxLaunchUrl(),passwordStep=registration&&!!maxProof;
@@ -391,7 +401,8 @@ async function runMaxAuth(action,registration){
   if(result.status==='disabled'){window.ZIPPY_CONFIG.maxAuthEnabled=false;maxConnectionState='disabled';clearMaxProof();return false}
   if(result.status==='needs_contact'&&action==='lookup'){maxRegistration=true;return false}
   if(result.status==='verified'&&action==='verify_contact'&&proof){maxProof=proof;maxProofExpires=Date.now()+240000;maxRegistration=true;return true}
-  if(result.status==='registered'&&validZippyId(result.loginId)){maxLoginId=result.loginId;maxRegistration=false;clearMaxProof();return true}
+  if(result.status==='already_registered'){maxLoginId=validZippyId(result.loginId)?result.loginId:'';maxAlreadyRegistered=true;maxRegistration=false;clearMaxProof();return true}
+  if(result.status==='registered'&&validZippyId(result.loginId)){maxLoginId=result.loginId;maxAlreadyRegistered=action!=='register';maxRegistration=false;clearMaxProof();return true}
   throw Error('server');
  }catch(err){
   if(action==='register')clearMaxProof();

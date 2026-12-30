@@ -14,7 +14,7 @@ function validBinding(binding,maxId){
  return binding && binding.maxUserId===maxId && typeof binding.userId==='string' && binding.userId.length>0;
 }
 export function createMaxAuthService({enabled=false,botToken,store,issueSession,now=Date.now}={}){
- if(!enabled || typeof botToken!=='string' || !botToken.trim() || !store || !['find','claimProof','registerNew'].every(k=>typeof store[k]==='function') || typeof issueSession!=='function')throw new Error('max_auth_disabled');
+ if(!enabled || typeof botToken!=='string' || !botToken.trim() || !store || !['find','phoneExists','claimProof','registerNew'].every(k=>typeof store[k]==='function') || typeof issueSession!=='function')throw new Error('max_auth_disabled');
  return async function authenticate(body){
   if(!body || !['login','lookup','verify_contact','register'].includes(body.action))reject();
   const current=now(), launch=verifyLaunch(body.initData,botToken,{now:current});
@@ -23,8 +23,9 @@ export function createMaxAuthService({enabled=false,botToken,store,issueSession,
   if(body.action==='lookup')return {status:'registered',loginId:loginId(binding)};
   if(body.action==='verify_contact'){
    if(body.consent!==true)reject();
-   verifyContact(body.contact,launch,botToken,{now:current});
-   return binding?{status:'registered',loginId:loginId(binding)}:{status:'verified'};
+   const contact=verifyContact(body.contact,launch,botToken,{now:current});
+   if(binding)return {status:'registered',loginId:loginId(binding)};
+   return await store.phoneExists(contact.phone)?{status:'already_registered'}:{status:'verified'};
   }
   let contact, displayName;
   if(body.action==='register'){
@@ -34,7 +35,8 @@ export function createMaxAuthService({enabled=false,botToken,store,issueSession,
    // Only the signed provider contact proof may supply the phone number.
    contact=verifyContact(body.contact,launch,botToken,{now:current});
    // Existing bindings can log in normally, but never silently overwrite phone values.
-   if(binding)return{status:'registered',loginId:loginId(binding)};
+   if(binding)return{status:'already_registered',loginId:loginId(binding)};
+   if(await store.phoneExists(contact.phone))return {status:'already_registered'};
   }
   // Must be an atomic insert with a UNIQUE constraint, not a read-then-write check.
   // Entries are retained at least through proof validity plus clock skew.
@@ -42,7 +44,8 @@ export function createMaxAuthService({enabled=false,botToken,store,issueSession,
   if(!binding){
    // registerNew must provision a new account with a unique external ID; if a phone
    // already belongs to a historical account, fail closed. No auto-link/merge/reset.
-   binding=await store.registerNew({maxUserId:launch.maxUserId,phone:contact.phone,displayName,password:body.password,consentAt:new Date(current).toISOString()});
+   try{binding=await store.registerNew({maxUserId:launch.maxUserId,phone:contact.phone,displayName,password:body.password,consentAt:new Date(current).toISOString()});}
+   catch(error){if(error?.message==='phone_registered')return {status:'already_registered'};throw error;}
   }
   if(!validBinding(binding,launch.maxUserId))reject();
   if(body.action==='register')return {status:'registered',loginId:loginId(binding)};

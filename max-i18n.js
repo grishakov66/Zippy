@@ -105,3 +105,8 @@ Object.assign(ZIPPY_MESSAGES.en,{
  'Не удалось проверить аккаунт Zippy. Попробуй ещё раз.':'Could not check your Zippy account. Try again.',
  'Не удалось подключить аккаунт MAX. Попробуй ещё раз.':'Could not connect your MAX account. Try again.'
 });
+
+Object.assign(ZIPPY_MESSAGES.en,{
+ 'Этот номер уже зарегистрирован':'This number is already registered',
+ 'Войди в существующий аккаунт. Сейчас откроется сайт Zippy.':'Sign in to your existing account. The Zippy website will open now.'
+});

@@ -284,12 +284,17 @@ function maxLoginLink(){
  if(state.authMode==='reset')return '';
  return '<a class="secondary max-login-link" href="https://max.ru/id540700634379_1_bot?startapp">'+h(tr('Регистрация через MAX'))+'</a>';
 }
+let maxReturnLoginId='';
+try{
+ const match=/^#zippy-login=(ZP-[0-9A-F]{16})$/.exec(location.hash);
+ if(match){maxReturnLoginId=match[1];history.replaceState(null,'',location.pathname+location.search)}
+}catch{}
 function renderAuth(message=''){
  if(state.authMode==='register')state.authMode='login';
  const reset=state.authMode==='reset';
  const input=reset?'<input name="phone" type="tel" autocomplete="tel" required placeholder="'+h(tr('Номер телефона'))+'">':'<input name="phone" type="text" autocomplete="username" required placeholder="'+h(tr('Номер телефона или Zippy ID'))+'" aria-label="'+h(tr('Номер телефона или Zippy ID'))+'">';
  root.innerHTML=`<main class="auth"><div class="title"><img class="brand" src="icon.svg" alt="Zippy"><h1>${tr(reset?'Восстановление':'Привет, это Zippy')}</h1><p>${tr(reset?'Для восстановления нужен доступ к номеру.':'Войди, чтобы продолжить общение.')}</p></div><form id="auth-form">${input}${reset?'':'<input name="password" type="password" minlength="8" autocomplete="current-password" required placeholder="'+h(tr('Пароль'))+'">'}<button class="primary" type="submit">${tr(reset?'Отправить код':'Войти')}</button><div class="status" id="auth-status" role="status">${h(message)}</div></form>${maxLoginLink()}<div class="split">${reset?'<button class="link" data-act="auth:login">'+h(tr('Вход'))+'</button>':'<button class="link" data-act="auth:reset">'+h(tr('Забыл пароль?'))+'</button>'}</div></main>`;
- $('.auth').insertAdjacentHTML('beforeend',authLanguagePicker());$('#auth-form').onsubmit=authSubmit;$('#auth-form').querySelector('button').disabled=restoringSession;const lang=$('#auth-language');if(lang)lang.onchange=()=>{if(chooseLanguage(lang.value))renderAuth()}
+ $('.auth').insertAdjacentHTML('beforeend',authLanguagePicker());$('#auth-form').onsubmit=authSubmit;if(!reset&&maxReturnLoginId){const field=$('#auth-form').querySelector('input[name=phone]');if(field){field.value=maxReturnLoginId;field.oninput=()=>{maxReturnLoginId=field.value}}}$('#auth-form').querySelector('button').disabled=restoringSession;const lang=$('#auth-language');if(lang)lang.onchange=()=>{if(chooseLanguage(lang.value))renderAuth()}
 }
 function normalizePhone(raw){let s=String(raw).trim().replace(/[\s()-]/g,'');if(/^8\d{10}$/.test(s))s='+7'+s.slice(1);if(/^7\d{10}$/.test(s))s='+'+s;return /^\+[1-9]\d{7,14}$/.test(s)?s:null}
 function zippyIdEmail(value){const match=/^ZP-([0-9a-f]{16})$/i.exec(String(value||'').trim());return match?'zippy-'+match[1].toLowerCase()+'@zippy.invalid':null}
@@ -313,7 +318,7 @@ async function authSubmit(e){
   if(email&&(result.data.user?.email!==email||result.data.user?.app_metadata?.zippy_auth_method!=='max')){
    await c.auth.signOut({scope:'local'});throw new Error(tr('Неверный логин или пароль.'))
   }
-  await openAccount();
+  maxReturnLoginId='';await openAccount();
  }catch(err){status.textContent=/invalid login credentials/i.test(err.message)?tr('Неверный логин или пароль.'):/fetch|network/i.test(err.message)?tr('Нет соединения с сервером.'):err.message||tr('Ошибка входа')}
  finally{b.disabled=false}
 }

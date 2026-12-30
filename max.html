@@ -9,7 +9,7 @@
 <style>
 html,body{background:#0b0c0e;color:#f4f3f8;margin:0;min-height:100%;font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}#zippy-boot{box-sizing:border-box;min-height:100vh;min-height:100dvh;max-width:440px;margin:auto;padding:28px 24px;display:flex;flex-direction:column;justify-content:center;gap:14px}#zippy-boot img{width:78px;height:78px;border-radius:20px;display:block;margin-bottom:8px}#zippy-boot h1{font-size:30px;line-height:1.16;margin:0;font-weight:720}#zippy-boot p{font-size:15px;line-height:1.5;color:#9999a4;margin:0}#zippy-boot .boot-primary{font:600 16px system-ui;background:#2c2936;color:#a6a0ad;border:none;border-radius:26px;margin-top:8px;min-height:52px}#zippy-boot .boot-retry{font:600 16px system-ui;border:none;border-radius:26px;background:#a985f5;color:#161019;min-height:48px;cursor:pointer}#zippy-boot .boot-open{display:flex;align-items:center;justify-content:center;text-decoration:none;font:600 16px system-ui;background:#a985f5;color:#161019;border-radius:26px;min-height:48px}#zippy-boot [hidden]{display:none!important}#zippy-boot #boot-status{font-size:13px;color:#aca7b9}
 </style>
-<link rel="stylesheet" href="max-style.css?v=max-register3" media="print" onload="this.media='all'">
+<link rel="stylesheet" href="max-style.css?v=max-register4" media="print" onload="this.media='all'">
 <link rel="stylesheet" href="wallpapers.css?v=max-prep1" media="print" onload="this.media='all'">
 </head>
 <body>
@@ -45,17 +45,17 @@ html,body{background:#0b0c0e;color:#f4f3f8;margin:0;min-height:100%;font-family:
  }
  // Network libraries do not block the first paint. The Supabase SDK is served
  // locally; MAX Bridge is loaded from the official MAX CDN.
- var config=load('config.js?v=max-register3',5000).then(function(ok){
-  if(!ok||!window.ZIPPY_CONFIG)return false;return load('max-mode.js?v=max-register3',5000);
+ var config=load('config.js?v=max-register4',5000).then(function(ok){
+  if(!ok||!window.ZIPPY_CONFIG)return false;return load('max-mode.js?v=max-register4',5000);
  });
- var lang=load('max-i18n.js?v=max-register3',5000);
+ var lang=load('max-i18n.js?v=max-register4',5000);
  var supabase=load('vendor/supabase-js-2.121.0.min.js',5500);
  var bridge=load('https://st.max.ru/js/max-web-app.js',5000);
  Promise.all([config,lang,supabase,bridge]).then(function(results){
   if(!results[0]||!results[1]){showError('Не удалось загрузить файлы Zippy. (MAX-02)');return;}
   if(!results[2]||!window.supabase){showError('Не удалось загрузить подключение к серверу Zippy. (MAX-03)');return;}
   if(!results[3]||!window.WebApp){showError('Не удалось загрузить MAX Bridge. Проверь интернет и повтори. (MAX-04)');return;}
-  return load('max-app.js?v=max-register3',5000).then(function(ok){
+  return load('max-app.js?v=max-register4',5000).then(function(ok){
    if(!ok){showError('Не удалось запустить Zippy. (MAX-05)');return;}
    // The isolated application replaces the loading view synchronously at initialization.
    if(document.getElementById('zippy-boot'))showError('Zippy не смог запуститься. Попробуй ещё раз. (MAX-06)');
