@@ -828,11 +828,14 @@ function profileInitial(p){
  const translit={'А':'A','Б':'B','В':'V','Г':'G','Д':'D','Е':'E','Ё':'E','Ж':'Zh','З':'Z','И':'I','Й':'Y','К':'K','Л':'L','М':'M','Н':'N','О':'O','П':'P','Р':'R','С':'S','Т':'T','У':'U','Ф':'F','Х':'Kh','Ц':'Ts','Ч':'Ch','Ш':'Sh','Щ':'Sh','Ы':'Y','Э':'E','Ю':'Yu','Я':'Ya'};
  const first=Array.from(String(contactDisplayName(p)).trim())[0]?.toUpperCase()||'Z';return translit[first]||first;
 }
-function profilePortrait(p,r,saved,ctx){
- if(saved)return '<span class="avatar big saved-avatar">'+ico('star')+'</span>';
- if(r)return '<span class="avatar big room-profile-avatar">'+ico(r.kind==='channel'?'channel':'group')+'</span>';
+function profilePortrait(p,r,saved,ctx,viewer=false){
+ // The full-screen photo is its own art surface, not an avatar grid item.
+ // Percentage sizes in the old implicit grid collapsed to the width of a letter.
+ const cls=viewer?'profile-viewer-art':'avatar big';
+ if(saved)return '<span class="'+cls+' saved-avatar">'+ico('star')+'</span>';
+ if(r)return '<span class="'+cls+' room-profile-avatar">'+ico(r.kind==='channel'?'channel':'group')+'</span>';
  const photo=!ctx.restricted&&safeImg(ctx.avatarUrl||ctx.details?.avatar_url||p?.avatar_url);
- return '<span class="avatar big rich-contact-avatar">'+(photo?'<img src="'+photo+'" alt="" decoding="async">':h(profileInitial(p)))+'</span>';
+ return '<span class="'+cls+' rich-contact-avatar'+(photo?' has-profile-photo':'')+'">'+(photo?'<img src="'+photo+'" alt="" decoding="async">':h(profileInitial(p)))+'</span>';
 }
 function profileField(label,value){return '<div class="conversation-profile-field"><div dir="auto">'+h(value)+'</div><small>'+h(label)+'</small></div>'}
 function profileQuick(icon,label,action,pressed=null){return '<button type="button" class="profile-quick" data-act="profile-action:'+action+'" '+(pressed===null?'':'aria-pressed="'+pressed+'"')+'>'+ico(icon)+'<span>'+h(label)+'</span></button>'}
@@ -890,7 +893,7 @@ function renderConversationProfile(preserve=false){
  '<button type="button" data-act="profile-expand" aria-expanded="'+(stage>=1)+'" aria-label="'+h(tr(stage>=1?'Открыть фото полностью':'Развернуть фото'))+'" class="profile-portrait-trigger'+(stage>=1?' expanded':'')+'">'+portrait+'</button>'+
  '<div class="profile-identity-caption">'+caption+'</div></div></header><section class="conversation-profile-content">'+
  (quick?'<div class="profile-quick-actions">'+quick+'</div>':'')+(p?channelCard(ctx.details?.channel):'')+(fields?'<div class="conversation-profile-details">'+fields+'</div>':'')+(!saved?'<section id="profile-media-section">'+profileMediaHTML(ctx)+'</section>':'')+'</section></div>'+
- '<section class="zippy-profile-photo-view" role="dialog" aria-label="'+h(tr('Фото профиля'))+'" aria-hidden="'+(stage!==2)+'" '+(stage!==2?'inert':'aria-modal="true"')+'><div class="profile-photo-full-toolbar">'+btn('back','profile-photo-close',tr('Назад'),'profile-full-back')+'<b dir="auto">'+h(title)+'</b></div><div class="profile-full-portrait">'+portrait+'</div></section></main>';
+ '<section class="zippy-profile-photo-view" role="dialog" aria-label="'+h(tr('Фото профиля'))+'" aria-hidden="'+(stage!==2)+'" '+(stage!==2?'inert':'aria-modal="true"')+'><div class="profile-photo-full-toolbar">'+btn('back','profile-photo-close',tr('Назад'),'profile-full-back')+'<b dir="auto">'+h(title)+'</b></div><div class="profile-full-portrait">'+profilePortrait(p,r,saved,ctx,true)+'</div></section></main>';
  const page=$('.fluid-profile-page'),scroll=$('.conversation-profile-scroll'),viewer=$('.zippy-profile-photo-view'),trigger=$('.profile-portrait-trigger');
  if(scroll)scroll.scrollTop=old;
  ctx.photoUI={page,scroll,viewer,trigger,toolbar:$('.profile-fluid-toolbar'),image:trigger?.querySelector?.('img')};
