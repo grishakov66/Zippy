@@ -242,9 +242,9 @@ html[dir=rtl] .conversation-back svg{transform:scaleX(-1)}
 /* CP services — a Zippy-native storefront, intentionally distinct from other messengers. */
 .cp-popular .group{overflow:hidden}
 .cp-popular .tile.cp-premium-tile{color:#fff;background:linear-gradient(140deg,#9c78f1,#653db7)}
-.cp-popular .tile.cp-stars-tile{color:#3c2708;background:linear-gradient(145deg,#ffdd81,#d99230)}
-.cp-popular .tile.cp-market-tile{color:#d5fbf2;background:linear-gradient(145deg,#148f83,#226163)}
-.cp-popular .tile.cp-gifts-tile{color:#fff;background:linear-gradient(145deg,#d378a9,#a7488b)}
+.cp-popular .tile.cp-stars-tile{color:#fff;background:linear-gradient(145deg,#f9be56,#c98026)}
+.cp-popular .tile.cp-market-tile{color:#fff;background:linear-gradient(145deg,#38b6d6,#226983)}
+.cp-popular .tile.cp-gifts-tile{color:#fff;background:linear-gradient(145deg,#ff9a56,#c9673b)}
 .cp-popular .trail{font-size:11px;color:var(--muted)}
 .cp-page{max-width:620px;margin:0 auto;padding:2px 0 18px;display:flex;flex-direction:column;gap:18px}
 .cp-page h2{font-size:20px;letter-spacing:-.45px;line-height:1.22}
@@ -355,3 +355,5 @@ html[dir=rtl] .conversation-back svg{transform:scaleX(-1)}
 #cp-gift-form{display:flex;flex-direction:column;gap:9px}#cp-gift-form select{width:100%}
 button.premium{cursor:pointer;padding:6px 12px}
 @media(max-width:360px){.cp-page{gap:14px}.cp-benefit-state{max-width:66px;font-size:9px}.cp-catalog-grid{gap:8px}.cp-product-title{padding:10px}.cp-market-banner{padding:11px;gap:8px}}
+
+.cp-gift-shortcuts{display:flex;gap:8px;flex-wrap:wrap}.cp-gift-shortcuts .cp-outline{flex:1 1 140px;min-width:0;font-size:13px}

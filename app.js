@@ -192,7 +192,7 @@ const STORE_META={
  aurora:{title:'Сияние',description:'Переливы северного сияния.',icon:'aurora',art:'aurora'},
  orbit:{title:'Орбита',description:'Миниатюрная планета в кольцах света.',icon:'orbit',art:'orbit'}
 };
-const STORE_LABELS={'cp-premium':'CP Premium','cp-stars':'CP Stars','cp-market':'CP Рынок','cp-gifts':'CP Подарки','cp-topup':'Пополнение CP Stars'};
+const STORE_LABELS={'cp-premium':'Zippy Premium','cp-stars':'Звёзды Zippy','cp-market':'Рынок подарков','cp-send':'Отправить подарок','cp-gifts':'Мои подарки','cp-topup':'Пополнение Zippy Stars'};
 const STORE_PACKS=[50,100,250,500,1000,2500];
 const STORE_ACCENTS=['#b882ff','#79a9ff','#77d8c7','#ffb660'];
 const isStoreRoute=r=>Object.prototype.hasOwnProperty.call(STORE_LABELS,r);
@@ -210,10 +210,10 @@ function storePrice(n){return Number(n)===0?'<span class="cp-free">'+h(tr('Бе�
 function storeArt(sku,large=false){const m=STORE_META[sku];return '<span class="cp-art cp-art-'+h(m?.art||'spark')+(large?' cp-art-large':'')+'" aria-hidden="true"><span class="cp-art-ring"></span><span class="cp-art-icon">'+ico(m?.icon||'gift')+'</span></span>'}
 function storePopularRows(){
  return '<section class="cp-popular">'+group(tr('Популярное'),
- row('crown','CP Premium','go:cp-premium',hasStorePremium()?tr('Активен'):'','cp-premium-tile')+
- row('stars','CP Stars','go:cp-stars','','cp-stars-tile')+
- row('store',tr('CP Рынок'),'go:cp-market','','cp-market-tile')+
- row('gift',tr('CP Подарки'),'go:cp-gifts','','cp-gifts-tile'))+'</section>';
+ row('crown','Zippy Premium','go:cp-premium','','cp-premium-tile')+
+ row('stars',tr('Звёзды Zippy'),'go:cp-stars','','cp-stars-tile')+
+ row('store',tr('Рынок подарков'),'go:cp-market','','cp-market-tile')+
+ row('gift',tr('Отправить подарок'),'go:cp-send','','cp-gifts-tile'))+'</section>';
 }
 async function loadStoreData(force=false){
  const s=storeSession(),u=state.user?.id,c=state.client,epoch=authEpoch;
@@ -253,7 +253,7 @@ function storeBenefit(icon,title,description,status=''){
 }
 function storePremiumPage(s){
  const active=hasStorePremium();
- return '<div class="cp-page cp-premium-page"><section class="cp-premium-hero"><div class="cp-premium-mark" aria-hidden="true"><span>'+ico('bolt')+'</span></div><h2>CP Premium</h2><p>'+h(tr('Больше возможностей в твоём Zippy.'))+'</p><span class="cp-status'+(active?' active':'')+'">'+ico(active?'check':'info')+h(tr(active?'Premium активен':'Premium не подключён'))+'</span></section>'+
+ return '<div class="cp-page cp-premium-page"><section class="cp-premium-hero"><div class="cp-premium-mark" aria-hidden="true"><span>'+ico('bolt')+'</span></div><h2>Zippy Premium</h2><p>'+h(tr('Больше возможностей в твоём Zippy.'))+'</p><span class="cp-status'+(active?' active':'')+'">'+ico(active?'check':'info')+h(tr(active?'Premium активен':'Premium не подключён'))+'</span></section>'+
  '<section class="cp-section"><h2>'+h(tr('Возможности'))+'</h2><div class="cp-benefit-list">'+
  storeBenefit('crown','Значок Premium','Особая отметка в твоём профиле',active?'Активен':'Premium')+
  storeBenefit('palette','Премиум-цвета','Дополнительные цвета оформления',active?'Активен':'Premium')+
@@ -266,18 +266,18 @@ function storePremiumPage(s){
 function storeLedgerHTML(s){
  if(!s.data||s.status==='error')return storeDataStatus(s);
  const entries=s.data.ledger.filter(x=>s.ledgerFilter==='all'||s.ledgerFilter==='in'&&x.amount>0||s.ledgerFilter==='out'&&x.amount<0);
- if(!entries.length)return '<div class="cp-empty">'+ico('history')+'<b>'+h(tr('Операций пока нет'))+'</b><p>'+h(tr('Здесь появятся пополнения и расходы CP Stars.'))+'</p></div>';
+ if(!entries.length)return '<div class="cp-empty">'+ico('history')+'<b>'+h(tr('Операций пока нет'))+'</b><p>'+h(tr('Здесь появятся пополнения и расходы Zippy Stars.'))+'</p></div>';
  return '<div class="cp-list">'+entries.map(x=>'<div class="cp-list-row"><span class="cp-list-icon">'+ico(x.amount<0?'gift':'stars')+'</span><div><b>'+h(tr(x.amount<0?'Подарок':'Пополнение'))+'</b><small>'+h(date(x.created_at))+'</small></div><b class="'+(x.amount>0?'cp-positive':'')+'">'+(x.amount>0?'+':'−')+h(storeAmount(Math.abs(x.amount)))+' '+storeCoin()+'</b></div>').join('')+'</div>';
 }
 function storeStarsPage(s){
  const balance=s.data&&s.status!=='error'?storeAmount(s.data.balance):'—';
- return '<div class="cp-page cp-stars-page"><section class="cp-balance-hero"><div class="cp-big-coin">'+ico('stars')+'</div><p>'+h(tr('Твой баланс'))+'</p><h2>'+h(balance)+' <span>CP Stars</span></h2><div class="cp-balance-buttons"><button class="cp-primary cp-gold-button" data-act="go:cp-topup">'+ico('plus')+h(tr('Пополнить'))+'</button><button class="cp-outline" data-act="go:cp-market">'+ico('store')+h(tr('Рынок'))+'</button></div></section>'+
+ return '<div class="cp-page cp-stars-page"><section class="cp-balance-hero"><div class="cp-big-coin">'+ico('stars')+'</div><p>'+h(tr('Твой баланс'))+'</p><h2>'+h(balance)+' <span>Zippy Stars</span></h2><div class="cp-balance-buttons"><button class="cp-primary cp-gold-button" data-act="go:cp-topup">'+ico('plus')+h(tr('Пополнить'))+'</button><button class="cp-outline" data-act="go:cp-market">'+ico('store')+h(tr('Рынок'))+'</button></div></section>'+
  '<section class="cp-section"><h2>'+h(tr('История операций'))+'</h2>'+storeTabs([['all','Все'],['in','Пополнения'],['out','Расходы']],s.ledgerFilter,'cp-ledger-filter')+'<div id="cp-ledger">'+storeLedgerHTML(s)+'</div></section>'+
- '<p class="cp-payment-notice">'+h(tr('CP Stars предназначены только для цифровых предметов внутри Zippy. Обмен на деньги не предусмотрен.'))+'</p></div>';
+ '<p class="cp-payment-notice">'+h(tr('Zippy Stars предназначены только для цифровых предметов внутри Zippy. Обмен на деньги не предусмотрен.'))+'</p></div>';
 }
 function storeTopupPage(s){
- return '<div class="cp-page cp-topup-page"><section class="cp-topup-intro"><div class="cp-big-coin">'+ico('stars')+'</div><h2>'+h(tr('Выбери количество CP Stars'))+'</h2><p>'+h(tr('Используй CP Stars для подарков в каталоге.'))+'</p></section>'+
- '<div class="cp-pack-grid">'+STORE_PACKS.map(n=>'<button class="cp-pack '+(s.pack===n?'selected':'')+'" data-act="cp-pack:'+n+'" aria-pressed="'+(s.pack===n)+'"><span>'+storeCoin()+'</span><b>'+h(storeAmount(n))+'</b><small>CP Stars</small><i aria-hidden="true">'+(s.pack===n?ico('check'):'')+'</i></button>').join('')+'</div><section class="cp-panel cp-pay-summary"><div><span>'+h(tr('Выбрано'))+'</span><b>'+h(storeAmount(s.pack))+' CP Stars</b></div><button class="cp-primary cp-gold-button" data-act="cp-billing:stars">'+h(tr('Продолжить'))+'</button><p class="cp-payment-notice">'+h(tr('Платёжная система пока не подключена. Денежные средства не списываются.'))+'</p></section></div>';
+ return '<div class="cp-page cp-topup-page"><section class="cp-topup-intro"><div class="cp-big-coin">'+ico('stars')+'</div><h2>'+h(tr('Выбери количество Zippy Stars'))+'</h2><p>'+h(tr('Используй Zippy Stars для подарков в каталоге.'))+'</p></section>'+
+ '<div class="cp-pack-grid">'+STORE_PACKS.map(n=>'<button class="cp-pack '+(s.pack===n?'selected':'')+'" data-act="cp-pack:'+n+'" aria-pressed="'+(s.pack===n)+'"><span>'+storeCoin()+'</span><b>'+h(storeAmount(n))+'</b><small>Zippy Stars</small><i aria-hidden="true">'+(s.pack===n?ico('check'):'')+'</i></button>').join('')+'</div><section class="cp-panel cp-pay-summary"><div><span>'+h(tr('Выбрано'))+'</span><b>'+h(storeAmount(s.pack))+' Zippy Stars</b></div><button class="cp-primary cp-gold-button" data-act="cp-billing:stars">'+h(tr('Продолжить'))+'</button><p class="cp-payment-notice">'+h(tr('Платёжная система пока не подключена. Денежные средства не списываются.'))+'</p></section></div>';
 }
 function storeMarketGrid(s){
  if(!s.data||s.status==='error')return storeDataStatus(s);
@@ -287,9 +287,10 @@ function storeMarketGrid(s){
  return items.length?'<div class="cp-catalog-grid">'+items.map(x=>'<button class="cp-product" type="button" data-act="cp-item:'+h(x.sku)+'">'+storeArt(x.sku)+'<div class="cp-product-title"><b>'+h(tr(STORE_META[x.sku].title))+'</b>'+storePrice(x.stars_price)+'</div></button>').join('')+'</div>':'<div class="cp-empty">'+ico('search')+'<b>'+h(tr('Ничего не найдено'))+'</b></div>';
 }
 function storeMarketPage(s){
- return '<div class="cp-page cp-market-page"><section class="cp-market-banner"><span><h2>'+h(tr('Рынок Stars'))+'</h2><p>'+h(tr('Выбери подарок для себя или контакта.'))+'</p></span><button class="cp-market-balance" data-act="go:cp-stars">'+storeCoin()+'<b>'+h(s.data&&s.status!=='error'?storeAmount(s.data.balance):'—')+'</b>'+ico('chevron')+'</button></section>'+
- '<label class="search cp-market-search">'+ico('search')+'<input id="cp-market-search" type="search" autocomplete="off" value="'+h(s.marketQuery)+'" placeholder="'+h(tr('Поиск подарков'))+'" aria-label="'+h(tr('Поиск подарков'))+'"></label>'+
- '<div class="cp-market-controls">'+storeTabs([['all','Все'],['free','Бесплатные'],['paid','За CP Stars']],s.marketFilter,'cp-market-filter')+'<select id="cp-market-sort" aria-label="'+h(tr('Сортировка'))+'">'+[['default','По умолчанию'],['low','Сначала дешевле'],['high','Сначала дороже']].map(([id,label])=>'<option value="'+id+'" '+(s.marketSort===id?'selected':'')+'>'+h(tr(label))+'</option>').join('')+'</select></div><div id="cp-market-grid">'+storeMarketGrid(s)+'</div></div>';
+ const sending=state.route==='cp-send';
+ return '<div class="cp-page cp-market-page"><section class="cp-market-banner"><span><h2>'+h(tr(sending?'Выбери подарок':'Рынок подарков'))+'</h2><p>'+h(tr(sending?'Выбери подарок, затем укажи получателя.':'Выбери подарок для себя или контакта.'))+'</p></span><button class="cp-market-balance" data-act="go:cp-stars">'+storeCoin()+'<b>'+h(s.data&&s.status!=='error'?storeAmount(s.data.balance):'—')+'</b>'+ico('chevron')+'</button></section>'+
+ '<div class="cp-gift-shortcuts"><button class="cp-outline" data-act="go:cp-gifts">'+ico('gift')+h(tr('Мои подарки'))+'</button>'+(sending?'':'<button class="cp-outline" data-act="go:cp-send">'+ico('send')+h(tr('Отправить подарок'))+'</button>')+'</div><label class="search cp-market-search">'+ico('search')+'<input id="cp-market-search" type="search" autocomplete="off" value="'+h(s.marketQuery)+'" placeholder="'+h(tr('Поиск подарков'))+'" aria-label="'+h(tr('Поиск подарков'))+'"></label>'+
+ '<div class="cp-market-controls">'+storeTabs([['all','Все'],['free','Бесплатные'],['paid','За Zippy Stars']],s.marketFilter,'cp-market-filter')+'<select id="cp-market-sort" aria-label="'+h(tr('Сортировка'))+'">'+[['default','По умолчанию'],['low','Сначала дешевле'],['high','Сначала дороже']].map(([id,label])=>'<option value="'+id+'" '+(s.marketSort===id?'selected':'')+'>'+h(tr(label))+'</option>').join('')+'</select></div><div id="cp-market-grid">'+storeMarketGrid(s)+'</div></div>';
 }
 function storeGiftPerson(id,s){
  if(id===state.user?.id)return tr('Ты');
@@ -307,35 +308,35 @@ function storeGiftsPage(s){
 }
 function storePage(r){
  const s=storeSession();
- const pages={'cp-premium':storePremiumPage,'cp-stars':storeStarsPage,'cp-topup':storeTopupPage,'cp-market':storeMarketPage,'cp-gifts':storeGiftsPage};
+ const pages={'cp-premium':storePremiumPage,'cp-stars':storeStarsPage,'cp-topup':storeTopupPage,'cp-market':storeMarketPage,'cp-send':storeMarketPage,'cp-gifts':storeGiftsPage};
  return {title:tr(STORE_LABELS[r]),html:pages[r](s)};
 }
 function bindStorePage(r){
  const s=storeSession();
- if(r==='cp-market'){
+ if(r==='cp-market'||r==='cp-send'){
   const input=$('#cp-market-search'),sort=$('#cp-market-sort');
   if(input)input.oninput=()=>{s.marketQuery=input.value;updateStorePanel('#cp-market-grid',storeMarketGrid(s))};
   if(sort)sort.onchange=()=>{s.marketSort=['default','low','high'].includes(sort.value)?sort.value:'default';updateStorePanel('#cp-market-grid',storeMarketGrid(s))};
  }
- if(r==='cp-stars'||r==='cp-market'||r==='cp-gifts')if(s.status==='idle'||s.status==='ready'&&Date.now()-s.loadedAt>=15000)loadStoreData();
+ if(r==='cp-stars'||r==='cp-market'||r==='cp-send'||r==='cp-gifts')if(s.status==='idle'||s.status==='ready'&&Date.now()-s.loadedAt>=15000)loadStoreData();
 }
 function renderStorePreservingScroll(){const old=$('.body')?.scrollTop||0;render();const body=$('.body');if(body)body.scrollTop=old}
 function updateStorePanel(selector,html){const el=$(selector);if(el)el.innerHTML=html}
 function updateStoreTabs(action,value){document.querySelectorAll('[data-act^="'+action+':"]').forEach(b=>{const sel=b.dataset.act===action+':'+value;b.classList.toggle('active',sel);b.setAttribute('aria-selected',String(sel))})}
 function storeBilling(kind){
  const s=storeSession();
- const desc=kind==='premium'?(s.plan==='year'?tr('12 месяцев'):tr('1 месяц')):storeAmount(s.pack)+' CP Stars';
+ const desc=kind==='premium'?(s.plan==='year'?tr('12 месяцев'):tr('1 месяц')):storeAmount(s.pack)+' Zippy Stars';
  sheet(tr('Оплата пока недоступна'),'<div class="cp-billing-sheet"><div class="cp-list-icon">'+ico(kind==='premium'?'crown':'stars')+'</div><b>'+h(desc)+'</b><p>'+h(tr('Платёжная система ещё не подключена. Никаких платежей не создано и деньги не списаны.'))+'</p><button class="cp-primary" data-act="close">'+h(tr('Понятно'))+'</button></div>');
 }
 function storeItemSheet(sku){
  const session=storeSession(),item=session.data?.catalog.find(x=>x.sku===sku&&x.active),meta=STORE_META[sku],u=state.user?.id;
  if(!item||!meta||!u||session.status==='error'){toast(tr('Не удалось загрузить данные магазина.'));return}
  if(item.stars_price>session.data.balance){
-  sheet(tr(meta.title),'<div class="cp-item-sheet">'+storeArt(sku,true)+'<h2>'+h(tr(meta.title))+'</h2><p>'+h(tr(meta.description))+'</p>'+storePrice(item.stars_price)+'<p class="cp-payment-notice">'+h(tr('Недостаточно CP Stars.'))+'</p><button class="cp-primary cp-gold-button" data-act="go:cp-stars">'+h(tr('Открыть CP Stars'))+'</button></div>');return;
+  sheet(tr(meta.title),'<div class="cp-item-sheet">'+storeArt(sku,true)+'<h2>'+h(tr(meta.title))+'</h2><p>'+h(tr(meta.description))+'</p>'+storePrice(item.stars_price)+'<p class="cp-payment-notice">'+h(tr('Недостаточно Zippy Stars.'))+'</p><button class="cp-primary cp-gold-button" data-act="go:cp-stars">'+h(tr('Открыть Zippy Stars'))+'</button></div>');return;
  }
  const contacts=state.contacts.filter(p=>p.id&&p.id!==u);
  const options='<option value="'+h(u)+'">'+h(tr('Себе'))+'</option>'+contacts.map(p=>'<option value="'+h(p.id)+'">'+h(contactDisplayName(p))+(p.username?' (@'+h(p.username)+')':'')+'</option>').join('');
- const dialog=sheet(tr(meta.title),'<div class="cp-item-sheet">'+storeArt(sku,true)+'<h2>'+h(tr(meta.title))+'</h2><p>'+h(tr(meta.description))+'</p>'+storePrice(item.stars_price)+'</div><form id="cp-gift-form"><label class="field-label">'+h(tr('Кому отправить'))+'</label><select name="recipient" required>'+options+'</select><p class="caption">'+h(tr('Другому человеку можно отправить подарок, если вы добавили друг друга в контакты.'))+'</p><label class="field-label">'+h(tr('Сообщение к подарку'))+'</label><textarea name="note" rows="2" maxlength="160" placeholder="'+h(tr('Необязательно'))+'"></textarea><button type="submit" class="cp-primary">'+h(tr(item.stars_price===0?'Отправить бесплатно':'Отправить за CP Stars'))+(item.stars_price?' · '+h(storeAmount(item.stars_price)):'')+'</button><div class="error" role="alert"></div></form>');
+ const dialog=sheet(tr(meta.title),'<div class="cp-item-sheet">'+storeArt(sku,true)+'<h2>'+h(tr(meta.title))+'</h2><p>'+h(tr(meta.description))+'</p>'+storePrice(item.stars_price)+'</div><form id="cp-gift-form"><label class="field-label">'+h(tr('Кому отправить'))+'</label><select name="recipient" required>'+options+'</select><p class="caption">'+h(tr('Другому человеку можно отправить подарок, если вы добавили друг друга в контакты.'))+'</p><label class="field-label">'+h(tr('Сообщение к подарку'))+'</label><textarea name="note" rows="2" maxlength="160" placeholder="'+h(tr('Необязательно'))+'"></textarea><button type="submit" class="cp-primary">'+h(tr(item.stars_price===0?'Отправить бесплатно':'Отправить за Zippy Stars'))+(item.stars_price?' · '+h(storeAmount(item.stars_price)):'')+'</button><div class="error" role="alert"></div></form>');
  const form=dialog.querySelector('#cp-gift-form'),button=form.querySelector('button'),err=form.querySelector('.error');let key='',request='';
  form.onsubmit=async e=>{
   e.preventDefault();if(button.disabled||state.user?.id!==u||cpStore!==session||state.demo)return;
@@ -349,7 +350,7 @@ function storeItemSheet(sku){
    if(error)throw error;if(!data)throw Error('gift_not_saved');
    if(cpStore===session&&state.user?.id===u){if(dialog.isConnected)closeSheet();toast(tr('Подарок отправлен'));session.loadedAt=0;await loadStoreData(true)}
   }catch(error){
-   if(dialog.isConnected){const messages={recipient_unavailable:'Подарок доступен только взаимным контактам без блокировки.',insufficient_stars:'Недостаточно CP Stars.',gift_limit:'Достигнут дневной лимит подарков.',gift_unavailable:'Этот подарок больше недоступен.'};err.textContent=tr(messages[error.message]||'Не удалось отправить подарок.')}
+   if(dialog.isConnected){const messages={recipient_unavailable:'Подарок доступен только взаимным контактам без блокировки.',insufficient_stars:'Недостаточно Zippy Stars.',gift_limit:'Достигнут дневной лимит подарков.',gift_unavailable:'Этот подарок больше недоступен.'};err.textContent=tr(messages[error.message]||'Не удалось отправить подарок.')}
   }finally{button.disabled=false}
  };
 }
@@ -379,7 +380,7 @@ if(r==='chats'){header=head(tr('Чаты'),btn('edit','new',tr('Новое со�
 else if(r==='contacts'){header=head(tr('Контакты'),btn('sort','sort',tr('Сортировка'),'flat')+btn('plus','contact',tr('Новый контакт'),'flat'));content=searchBox(tr('Поиск'))+`<button class="contact-link" data-act="invite"><span class="tile">${ico('share')}${trMarkup("</span>Пригласить друзей</button><div class=\"contact-list\" id=\"list\">")}${listContacts()}</div>`}
 else if(r==='calls'){header=head(tr('Звонки'),btn('more','calls-options',tr('Меню'),'flat'));content=`<div class="call-body"><button class="contact-link" data-act="call"><span class="tile">${ico('phone')}${trMarkup("</span>Начать новый звонок</button>")}${empty('phone',tr('Звонков пока нет'),tr('Аудио- и видеозвонки пока не подключены.'))}</div>`}
 else if(r==='search'){header=head(tr('Поиск'));let k=state.local.searchKind||'all';content=searchBox(tr('Поиск в Zippy'))+`<div class="tabs search-tabs">${[['all',tr('Все')],['people',tr('Люди')],['messages',tr('Сообщения')],['groups',tr('Группы')],['channels',tr('Каналы')],['media',tr('Медиа')],['files',tr('Файлы')],['voice',tr('Голосовые')],['video',tr('Видео')],['links',tr('Ссылки')]].map(([x,label])=>`<button class="tab ${x===k?'active':''}" data-act="search-kind:${x}">${label}</button>`).join('')}</div><div id="list">${listSearch()}</div>`}
-else if(r==='profile'){header='';content=`${trMarkup("<section class=\"profile-cover\"><div class=\"cover-controls\"><button class=\"cover-share\" data-act=\"invite\" aria-label=\"Поделиться профилем\">")}${ico('share')}${trMarkup("</button><button class=\"cover-edit\" data-act=\"edit-profile\">Изменить</button></div><div class=\"cover-pattern-text\" aria-hidden=\"true\">")}${ico('bolt')}</div><div class="profile-id"><div class="profile-portrait">${avatar(p,'big gold')}${trMarkup("<button class=\"photo-edit\" data-act=\"avatar-edit\" aria-label=\"Изменить фото\">")}${ico('camera')}</button></div><button class="status-pill" data-act="status-edit">${ico('smile')}<span>${h(state.local.profileStatus||tr('Установить статус'))}</span></button></div></section><section class="profile-info"><h1>${h(name(p))} ${state.user.verified||state.user.role==='owner'?'<span class="verified">✦</span>':''}</h1><div class="profile-identifiers"><button class="profile-username" data-act="edit-profile">${p.username?'@'+h(p.username):tr('@ Добавить имя пользователя')}</button>${state.user.phone?`<span class="profile-phone">${h(state.user.phone)}</span>`:''}</div>${state.user.premium||state.user.role==='owner'?'<button type="button" class="premium" data-act="go:cp-premium">✦ CP Premium</button>':''}${p.bio?`<p class="profile-bio">${h(p.bio)}</p>`:''}</section><div class="profile-groups">${storePopularRows()}${group('',row('star',tr('Избранное'),'go:saved','','purple')+row('folder',tr('Папки с чатами'),'go:folders')+row('smile',tr('Стикеры и эмодзи'),'go:stickers','','pink')+row('channel',tr('Создать канал'),'create:channel','','blue'))}${group('',row('bell',tr('Уведомления и звуки'),'go:notifications','','pink')+row('palette',tr('Оформление'),'go:appearance','','blue')+row('lock',tr('Конфиденциальность'),'go:privacy','','gray')+row('shield',tr('Способы входа'),'login-methods','','purple')+row('data',tr('Данные и память'),'go:data','','orange')+row('device',tr('Устройства'),'go:devices','','green')+row('globe',tr('Язык'),'go:language',languageName(zippyLanguage),'purple'))}${group('',row('info',tr('О приложении'),'go:about')+(state.user.role==='owner'||state.user.role==='admin'?row('shield',tr('Управление'),'go:staff'):'')+row('logout',tr('Выйти из аккаунта'),'logout','','orange'))}</div>`}
+else if(r==='profile'){header='';content=`${trMarkup("<section class=\"profile-cover\"><div class=\"cover-controls\"><button class=\"cover-share\" data-act=\"invite\" aria-label=\"Поделиться профилем\">")}${ico('share')}${trMarkup("</button><button class=\"cover-edit\" data-act=\"edit-profile\">Изменить</button></div><div class=\"cover-pattern-text\" aria-hidden=\"true\">")}${ico('bolt')}</div><div class="profile-id"><div class="profile-portrait">${avatar(p,'big gold')}${trMarkup("<button class=\"photo-edit\" data-act=\"avatar-edit\" aria-label=\"Изменить фото\">")}${ico('camera')}</button></div><button class="status-pill" data-act="status-edit">${ico('smile')}<span>${h(state.local.profileStatus||tr('Установить статус'))}</span></button></div></section><section class="profile-info"><h1>${h(name(p))} ${state.user.verified||state.user.role==='owner'?'<span class="verified">✦</span>':''}</h1><div class="profile-identifiers"><button class="profile-username" data-act="edit-profile">${p.username?'@'+h(p.username):tr('@ Добавить имя пользователя')}</button>${state.user.phone?`<span class="profile-phone">${h(state.user.phone)}</span>`:''}</div>${state.user.premium||state.user.role==='owner'?'<button type="button" class="premium" data-act="go:cp-premium">✦ Zippy Premium</button>':''}${p.bio?`<p class="profile-bio">${h(p.bio)}</p>`:''}</section><div class="profile-groups">${storePopularRows()}${group('',row('star',tr('Избранное'),'go:saved','','purple')+row('folder',tr('Папки с чатами'),'go:folders')+row('smile',tr('Стикеры и эмодзи'),'go:stickers','','pink')+row('channel',tr('Создать канал'),'create:channel','','blue'))}${group('',row('bell',tr('Уведомления и звуки'),'go:notifications','','pink')+row('palette',tr('Оформление'),'go:appearance','','blue')+row('lock',tr('Конфиденциальность'),'go:privacy','','gray')+row('shield',tr('Способы входа'),'login-methods','','purple')+row('data',tr('Данные и память'),'go:data','','orange')+row('device',tr('Устройства'),'go:devices','','green')+row('globe',tr('Язык'),'go:language',languageName(zippyLanguage),'purple'))}${group('',row('info',tr('О приложении'),'go:about')+(state.user.role==='owner'||state.user.role==='admin'?row('shield',tr('Управление'),'go:staff'):'')+row('logout',tr('Выйти из аккаунта'),'logout','','orange'))}</div>`}
 else if(r==='settings'){header=head(tr('Настройки'),'',true);content=storePopularRows()+settingsRows()+group(tr('Общение'),row('folder',tr('Папки с чатами'),'go:folders')+row('smile',tr('Стикеры и эмодзи'),'go:stickers','','pink'))}
 else{let x=subpage(r);header=head(x.title,'',true);content=x.html}root.innerHTML=`<div class="app">${state.demo?trMarkup('<div class="demo-mark">Демонстрация · данные на устройстве</div>'):''}${header}<main class="body ${r==='profile'?'profile-body':''}">${content}</main>${nav()}</div>`;if(r==='language'){const field=$('#language-search');if(field)field.oninput=()=>{languageQuery=field.value;$('#languages-list').innerHTML=languageRows()}}let input=$('#page-search');if(input)input.oninput=()=>{state.search=input.value;renderList();if(state.route==='search')scheduleGlobalSearch()};if(r==='privacy'||r==='notifications'||r==='appearance')bindSettings();if(r==='privacy'){const d=$('#phone-discovery');if(d)d.onchange=saveDiscovery}if(r==='devices'&&!state.demo)loadDevices();if(r==='staff'&&!state.demo)loadStaff();if(isStoreRoute(r))bindStorePage(r);updateUnreadBadge()}
 function renderList(){const l=$('#list');if(l)l.innerHTML=state.route==='chats'?listChats():state.route==='contacts'?listContacts():listSearch()}
