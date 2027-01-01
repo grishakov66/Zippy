@@ -408,7 +408,7 @@ async function initialize(){
    state.client=window.supabase.createClient(ZIPPY_CONFIG.url,ZIPPY_CONFIG.publishableKey,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true,flowType:'pkce'}});
    state.client.auth.onAuthStateChange(event=>{
     if(event==='SIGNED_OUT'&&!state.demo){
-     authEpoch++;stopRealtime();clearToast();clearLinkIntent();linkPending=false;
+     authEpoch++;disposeProfilePhotoUI(conversationProfileReturn);conversationProfileReturn=null;stopRealtime();clearToast();clearLinkIntent();linkPending=false;
      if(state.user){state.user=null;state.inbox=[];state.rooms=[];state.contacts=[];state.local={};state.prefs={};closeSheet();renderAuth()}
     }
    });
@@ -802,7 +802,7 @@ function openConversationProfile(){
  if(route!=='saved')loadConversationProfileMedia(ctx);
 }
 function closeConversationProfile(){
- const prev=conversationProfileReturn;conversationProfileReturn=null;
+ const prev=conversationProfileReturn;disposeProfilePhotoUI(prev);conversationProfileReturn=null;
  if(!prev||state.user?.id!==prev.userId){state.route='chats';state.peer=null;state.room=null;render();return}
  state.route=prev.route;state.reply=prev.reply;render();const input=$('#message');
  if(prev.route==='saved'&&input&&prev.draft&&input.value!==prev.draft){input.value=prev.draft;input.oninput?.()}
@@ -865,14 +865,9 @@ function renderConversationProfile(preserve=false){
  const ctx=conversationProfileReturn;if(!profileActive(ctx))return closeConversationProfile();
  const saved=ctx.route==='saved',r=ctx.route==='roomchat'?state.room:null,p=saved||r?null:state.peer;
  if(!saved&&!r&&!p)return closeConversationProfile();
- if(preserve&&ctx.gestureActive){ctx.pendingRender=true;return}
+ if(preserve&&(ctx.gestureActive||ctx.photoAnimating)){ctx.pendingRender=true;return}
  const old=preserve?($('.conversation-profile-scroll')?.scrollTop||0):0,d=ctx.details||p||{},title=saved?tr('Избранное'):r?r.title:contactDisplayName({...p,...d});
  const stage=ctx.photoStage||0;
- if(stage===2){
-  root.innerHTML='<main class="app zippy-profile-photo-view" aria-label="'+h(tr('Фото профиля'))+'"><div class="profile-photo-full-toolbar">'+btn('back','profile-photo-close',tr('Назад'),'profile-full-back')+'</div><div class="profile-full-portrait">'+profilePortrait(p,r,saved,ctx)+'</div></main>';
-  bindProfilePhotoGestures($('.zippy-profile-photo-view'),ctx,true);
-  return;
- }
  const subtitle=r?tr(r.kind==='channel'?'Канал':'Группа'):p?(ctx.presence||tr('Статус скрыт')):'';
  let fields='',quick='';
  if(saved){const ownPhone=String(state.user.phone||'').trim();if(/^\+?\d{7,15}$/.test(ownPhone))fields+=profileField(tr('Телефон'),ownPhone.startsWith('+')?ownPhone:'+'+ownPhone);else if(state.user.profile?.username)fields+=profileField(tr('Имя пользователя'),'@'+state.user.profile.username)}
@@ -884,38 +879,133 @@ function renderConversationProfile(preserve=false){
   const muted=!!state.local.chatPrefs[p.id]?.mute;
   quick=profileQuick('chat',tr('Чат'),'chat')+profileQuick('bell',tr(muted?'Без звука':'Звук'),'mute',muted)+profileQuick('search',tr('Поиск'),'chat-search')+profileQuick('users',state.contacts.some(x=>x.id===p.id)?tr('В контактах'):tr('Добавить'),'add-contact');
  }else if(r)quick=profileQuick('chat',tr('Чат'),'chat')+profileQuick('users',tr('Участники'),'room-members')+profileQuick('search',tr('Поиск'),'chat-search');
- root.innerHTML='<main class="app conversation-profile-page rich-profile-page'+(saved?' saved-profile-page':'')+'"><div class="conversation-profile-scroll"><header class="conversation-profile-cover rich-profile-cover"><div class="conversation-profile-toolbar">'+btn('back','back',tr('Назад'),'conversation-profile-back')+btn('more','profile-more',tr('Меню'),'conversation-profile-back')+'</div><div class="conversation-profile-identity"><button type="button" data-act="profile-expand" aria-expanded="'+(stage===1)+'" aria-label="'+h(tr(stage===1?'Открыть фото полностью':'Развернуть фото'))+'" class="profile-portrait-trigger'+(stage===1?' expanded':'')+'">'+profilePortrait(p,r,saved,ctx)+'</button><h1 dir="auto">'+h(title)+'</h1>'+(subtitle?'<p>'+h(subtitle)+'</p>':'')+'</div></header><section class="conversation-profile-content">'+(quick?'<div class="profile-quick-actions">'+quick+'</div>':'')+(p?channelCard(ctx.details?.channel):'')+(fields?'<div class="conversation-profile-details">'+fields+'</div>':'')+(!saved?'<section id="profile-media-section">'+profileMediaHTML(ctx)+'</section>':'')+'</section></div></main>';
- const scroll=$('.conversation-profile-scroll');if(scroll)scroll.scrollTop=old;
- bindProfilePhotoGestures(scroll,ctx,false);
+ disposeProfilePhotoUI(ctx);
+ const portrait=profilePortrait(p,r,saved,ctx);
+ const caption='<h1 dir="auto">'+h(title)+'</h1>'+(subtitle?'<p>'+h(subtitle)+'</p>':'');
+ root.innerHTML='<main class="app conversation-profile-page rich-profile-page fluid-profile-page'+(saved?' saved-profile-page':'')+'" data-photo-stage="'+stage+'">'+
+ '<div class="conversation-profile-toolbar profile-fluid-toolbar">'+btn('back','back',tr('Назад'),'conversation-profile-back')+
+ '<div class="profile-sticky-identity" aria-hidden="true">'+portrait+'<div><b dir="auto">'+h(title)+'</b>'+(subtitle?'<small>'+h(subtitle)+'</small>':'')+'</div></div>'+
+ btn('more','profile-more',tr('Меню'),'conversation-profile-back')+'</div>'+
+ '<div class="conversation-profile-scroll"><header class="conversation-profile-cover rich-profile-cover"><div class="conversation-profile-identity">'+
+ '<button type="button" data-act="profile-expand" aria-expanded="'+(stage>=1)+'" aria-label="'+h(tr(stage>=1?'Открыть фото полностью':'Развернуть фото'))+'" class="profile-portrait-trigger'+(stage>=1?' expanded':'')+'">'+portrait+'</button>'+
+ '<div class="profile-identity-caption">'+caption+'</div></div></header><section class="conversation-profile-content">'+
+ (quick?'<div class="profile-quick-actions">'+quick+'</div>':'')+(p?channelCard(ctx.details?.channel):'')+(fields?'<div class="conversation-profile-details">'+fields+'</div>':'')+(!saved?'<section id="profile-media-section">'+profileMediaHTML(ctx)+'</section>':'')+'</section></div>'+
+ '<section class="zippy-profile-photo-view" role="dialog" aria-label="'+h(tr('Фото профиля'))+'" aria-hidden="'+(stage!==2)+'" '+(stage!==2?'inert':'aria-modal="true"')+'><div class="profile-photo-full-toolbar">'+btn('back','profile-photo-close',tr('Назад'),'profile-full-back')+'<b dir="auto">'+h(title)+'</b></div><div class="profile-full-portrait">'+portrait+'</div></section></main>';
+ const page=$('.fluid-profile-page'),scroll=$('.conversation-profile-scroll'),viewer=$('.zippy-profile-photo-view'),trigger=$('.profile-portrait-trigger');
+ if(scroll)scroll.scrollTop=old;
+ ctx.photoUI={page,scroll,viewer,trigger,toolbar:$('.profile-fluid-toolbar'),image:trigger?.querySelector?.('img')};
+ ctx.photoProgress=stage;updateProfilePhotoVisual(ctx,stage);
+ setProfilePhotoStageDOM(ctx,stage);
+ if(scroll)scroll.addEventListener('scroll',()=>{if(profileActive(ctx))updateProfilePhotoVisual(ctx,ctx.photoProgress)},{passive:true});
+ if(ctx.photoUI.image)ctx.photoUI.image.addEventListener('load',()=>{if(profileActive(ctx))updateProfilePhotoVisual(ctx,ctx.photoProgress)},{once:true});
+ if(typeof ResizeObserver==='function'&&page){ctx.photoResize=new ResizeObserver(()=>{if(profileActive(ctx))updateProfilePhotoVisual(ctx,ctx.photoProgress)});ctx.photoResize.observe(page)}
+ bindProfilePhotoGestures(scroll,ctx,false);bindProfilePhotoGestures(viewer,ctx,true);
+}
+const profileClamp=(v,min=0,max=1)=>Math.min(max,Math.max(min,v));
+const profileMix=(a,b,p)=>a+(b-a)*p;
+// Geometry is shared by live touch tracking and the release animation. The
+// portrait stays in one element, so neither image nor layout flashes on release.
+function profilePhotoGeometry(width,height,amount,scrollTop=0,imageRatio=0){
+ const p=profileClamp(amount),v=profileClamp(amount-1),size=profileClamp(width*.24,86,112);
+ const compactTop=48,compactCaption=compactTop+size+9,compactHeight=compactCaption+78;
+ const fullWidth=imageRatio>0?Math.min(width,height*imageRatio):Math.min(width,height);
+ const fullHeight=imageRatio>0?fullWidth/imageRatio:fullWidth;
+ const sc=profileClamp((scrollTop-22)/105)*(1-p),bar=profileClamp((scrollTop-35)/85);
+ return {progress:p,viewer:v,heroSize:profileMix(size,width,p),heroTop:profileMix(compactTop,0,p),
+  radius:profileMix(size/2,0,p),headerHeight:profileMix(compactHeight,width,p),
+  captionTop:profileMix(compactCaption,Math.max(48,width-90),p),
+  scrollScale:1-.57*sc,scrollFade:1-sc,toolbar:bar,
+  viewerWidth:profileMix(width,fullWidth,v),viewerHeight:profileMix(width,fullHeight,v),
+  viewerTop:profileMix(0,(height-fullHeight)/2,v)};
+}
+function updateProfilePhotoVisual(ctx,amount){
+ if(!profileActive(ctx)||!ctx.photoUI?.page)return;
+ const {page,scroll,image}=ctx.photoUI,style=page.style;
+ const width=page.clientWidth||window.innerWidth||393,height=page.clientHeight||window.innerHeight||852;
+ const ratio=image?.naturalWidth>0&&image?.naturalHeight>0?image.naturalWidth/image.naturalHeight:0;
+ const g=profilePhotoGeometry(width,height,amount,scroll?.scrollTop||0,ratio);
+ ctx.photoProgress=amount;ctx.photoGeometry=g;
+ const vars={'photo-size':g.heroSize+'px','photo-top':g.heroTop+'px','photo-radius':g.radius+'px','photo-header-height':g.headerHeight+'px','photo-caption-top':g.captionTop+'px','photo-expand-p':g.progress,'photo-expand-percent':g.progress*100+'%','photo-scroll-scale':g.scrollScale,'photo-scroll-opacity':g.scrollFade,'photo-toolbar-p':g.toolbar,'photo-toolbar-fill':g.toolbar*100+'%','photo-viewer-p':g.viewer,'photo-viewer-width':g.viewerWidth+'px','photo-viewer-height':g.viewerHeight+'px','photo-viewer-top':g.viewerTop+'px','photo-viewer-fit':g.viewer>=.999?'contain':'cover'};
+ for(const [key,value] of Object.entries(vars))style?.setProperty('--'+key,String(value));
+}
+function setProfilePhotoStageDOM(ctx,stage){
+ const ui=ctx.photoUI;if(!ui)return;
+ if(ui.page?.dataset)ui.page.dataset.photoStage=String(stage);
+ if(ui.scroll)ui.scroll.inert=stage===2;if(ui.toolbar)ui.toolbar.inert=stage===2;
+ if(ui.viewer){ui.viewer.inert=stage!==2;ui.viewer.setAttribute?.('aria-hidden',String(stage!==2));if(stage===2)ui.viewer.setAttribute?.('aria-modal','true');else ui.viewer.removeAttribute?.('aria-modal')}
+ ui.trigger?.classList?.toggle('expanded',stage>=1);
+ ui.trigger?.setAttribute?.('aria-expanded',String(stage>=1));
+ ui.trigger?.setAttribute?.('aria-label',tr(stage>=1?'Открыть фото полностью':'Развернуть фото'));
+}
+function disposeProfilePhotoUI(ctx){
+ if(!ctx)return;
+ if(ctx.photoFrame!=null&&typeof cancelAnimationFrame==='function')cancelAnimationFrame(ctx.photoFrame);
+ ctx.photoFrame=null;ctx.photoAnimating=false;ctx.photoResize?.disconnect?.();ctx.photoResize=null;ctx.photoUI=null;
+}
+function settleProfilePhoto(ctx,stage){
+ if(!profileActive(ctx))return;
+ if(ctx.photoFrame!=null&&typeof cancelAnimationFrame==='function')cancelAnimationFrame(ctx.photoFrame);
+ ctx.photoFrame=null;
+ const start=Number.isFinite(ctx.photoProgress)?ctx.photoProgress:stage;
+ ctx.photoStage=stage;ctx.expanded=stage>0;ctx.gestureActive=false;
+ setProfilePhotoStageDOM(ctx,stage);
+ const complete=()=>{
+  if(!profileActive(ctx))return;
+  ctx.photoAnimating=false;ctx.photoFrame=null;updateProfilePhotoVisual(ctx,stage);
+  if(ctx.pendingRender){ctx.pendingRender=false;renderConversationProfile(true)}
+ };
+ if(Math.abs(start-stage)<.001||typeof requestAnimationFrame!=='function'||matchMedia('(prefers-reduced-motion: reduce)').matches){complete();return}
+ ctx.photoAnimating=true;
+ const duration=profileClamp(185+Math.abs(stage-start)*110,185,295);let initial=null;
+ const frame=now=>{
+  if(!profileActive(ctx)){ctx.photoAnimating=false;return}
+  initial??=now;const t=profileClamp((now-initial)/duration),eased=1-Math.pow(1-t,3);
+  updateProfilePhotoVisual(ctx,profileMix(start,stage,eased));
+  if(t<1)ctx.photoFrame=requestAnimationFrame(frame);else complete();
+ };
+ ctx.photoFrame=requestAnimationFrame(frame);
 }
 function setConversationPhotoStage(ctx,stage){
- if(!profileActive(ctx))return;
- stage=Math.max(0,Math.min(2,stage));if(stage===ctx.photoStage)return;
- ctx.photoStage=stage;ctx.expanded=stage>0;ctx.gestureActive=false;ctx.pendingRender=false;ctx.ignoreClickUntil=Date.now()+450;
- renderConversationProfile();
+ if(!profileActive(ctx))return;stage=profileClamp(stage,0,2);
+ if(stage===ctx.photoStage&&!ctx.gestureActive)return;
+ ctx.ignoreClickUntil=Date.now()+350;settleProfilePhoto(ctx,stage);
+}
+const profileHeroDragDistance=width=>profileClamp(width*.60,105,245);
+function profileDragProgress(stage,dy,width,height){
+ const heroDistance=profileHeroDragDistance(width),viewerDistance=profileClamp(height*.29,100,255);
+ const range=dy>=0?(stage===1?viewerDistance:heroDistance):(stage===2?viewerDistance:heroDistance);
+ return profileClamp(stage+dy/range,Math.max(0,stage-1),Math.min(2,stage+1));
 }
 function bindProfilePhotoGestures(area,ctx,full){
  if(!area||typeof area.addEventListener!=='function')return;
  let g=null;
- const stop=()=>{g=null;ctx.gestureActive=false;area.style?.removeProperty('--profile-pull');if(ctx.pendingRender&&profileActive(ctx)){ctx.pendingRender=false;renderConversationProfile(true)}};
+ const stop=()=>{if(!g)return;const {stage,excess}=g;g=null;if(excess&&!full)area.scrollTop=0;ctx.gestureActive=false;settleProfilePhoto(ctx,stage)};
  const begin=(x,y,target,id)=>{
-  if(!profileActive(ctx)||(!full&&area.scrollTop>2)||target?.closest?.('button:not(.profile-portrait-trigger),a,input,textarea,select,[role="tab"]'))return;
+  if(!profileActive(ctx)||ctx.photoAnimating||(!full&&area.scrollTop>2)||target?.closest?.('a,input,textarea,select'))return;
   g={x,y,id,stage:ctx.photoStage||0,claimed:false};ctx.gestureActive=true;
  };
  const track=(x,y,e)=>{
   if(!g)return;
   const dx=x-g.x,dy=y-g.y;
-  if(!g.claimed&&Math.abs(dx)>12&&Math.abs(dx)>Math.abs(dy)){stop();return}
-  if(!g.claimed&&Math.abs(dy)>10&&Math.abs(dy)>Math.abs(dx)){
+  if(!g.claimed&&Math.abs(dx)>8&&Math.abs(dx)>Math.abs(dy)){stop();return}
+  if(!g.claimed&&Math.abs(dy)>4&&Math.abs(dy)>Math.abs(dx)){
    if((dy>0&&g.stage<2)||(dy<0&&g.stage>0))g.claimed=true;
    else{stop();return}
   }
-  if(g.claimed){if(e.cancelable!==false)e.preventDefault();area.style?.setProperty('--profile-pull',Math.max(-24,Math.min(24,dy*.16))+'px')}
+  if(g.claimed){
+   if(e.cancelable!==false)e.preventDefault();
+   const ui=ctx.photoUI,width=ui?.page?.clientWidth||window.innerWidth||393,height=ui?.page?.clientHeight||window.innerHeight||852;
+   const progress=profileDragProgress(g.stage,dy,width,height);
+   updateProfilePhotoVisual(ctx,progress);
+   // A long upward pull continues naturally into the media list after the photo shrinks.
+   if(!full&&g.stage===1){const excess=Math.max(0,-dy-profileHeroDragDistance(width));if(excess||g.excess){area.scrollTop=excess;g.excess=excess;updateProfilePhotoVisual(ctx,progress)}}
+  }
  };
  const finish=(x,y,e)=>{
   if(!g)return;
-  const {stage,claimed}=g,dx=x-g.x,dy=y-g.y,direction=dy>0?1:-1;
-  const next=stage+direction,valid=(claimed||Math.abs(dy)>=48)&&Math.abs(dy)>=48&&Math.abs(dy)>Math.abs(dx)*1.25&&next>=0&&next<=2;
+  const {stage,claimed}=g,dx=x-g.x,dy=y-g.y,next=stage+(dy>0?1:-1);
+  const valid=(claimed||Math.abs(dy)>=45)&&Math.abs(dy)>=45&&Math.abs(dy)>Math.abs(dx)*1.25&&next>=0&&next<=2;
+  if(claimed&&e.cancelable!==false)e.preventDefault();
   if(valid){if(e.cancelable!==false)e.preventDefault();g=null;setConversationPhotoStage(ctx,next)}
   else stop();
  };
@@ -928,7 +1018,7 @@ function bindProfilePhotoGestures(area,ctx,full){
  area.onpointerup=e=>{if(e.pointerType!=='touch'&&g?.id===e.pointerId)finish(e.clientX,e.clientY,e)};
  area.onpointercancel=e=>{if(e.pointerType!=='touch')stop()};
  area.addEventListener('wheel',e=>{
-  if(!profileActive(ctx)||!full&&area.scrollTop>2||Math.abs(e.deltaY)<25||Math.abs(e.deltaY)<Math.abs(e.deltaX)||ctx.ignoreClickUntil>Date.now())return;
+  if(!profileActive(ctx)||ctx.photoAnimating||!full&&area.scrollTop>2||Math.abs(e.deltaY)<25||Math.abs(e.deltaY)<Math.abs(e.deltaX)||ctx.ignoreClickUntil>Date.now())return;
   const next=(ctx.photoStage||0)+(e.deltaY<0?1:-1);
   if(next<0||next>2)return;e.preventDefault();setConversationPhotoStage(ctx,next);
  },{passive:false});
@@ -956,7 +1046,7 @@ async function openFeaturedChannel(){
  try{
   if(!ch.can_open){if(!ch.can_join)return;const {data,error}=await c.rpc('zippy_join_profile_channel',{channel_id:ch.id});if(error||!data)throw error||Error('join denied')}
   const {data,error}=await c.from('zippy_rooms').select('*').eq('id',ch.id).single();if(error||!data)throw error||Error('channel');
-  if(!profileActive(ctx))return;conversationProfileReturn=null;tab('chats');if(!state.rooms.some(r=>r.id===data.id))state.rooms.unshift(data);openRoom(data);
+  if(!profileActive(ctx))return;disposeProfilePhotoUI(ctx);conversationProfileReturn=null;tab('chats');if(!state.rooms.some(r=>r.id===data.id))state.rooms.unshift(data);openRoom(data);
  }catch{if(profileActive(ctx))toast(tr('Не удалось открыть канал'))}finally{ctx.joining=false}
 }
 async function saveContactNickname(p,value){
