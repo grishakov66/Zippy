@@ -131,3 +131,5 @@ html[dir=rtl] .conversation-back svg{transform:scaleX(-1)}
 :root.light .round.conversation-profile-back{color:#2b2040;background:#ffffff38;border-color:#ffffff60}
 :root.light .saved-profile-page .conversation-profile-field div{color:#1379ad}
 @media(max-width:340px){.conversation-profile-cover{min-height:246px;padding-bottom:14px}.conversation-profile-identity h1{font-size:30px}.conversation-profile-identity{gap:11px}.conversation-profile-content{padding-inline:12px}}
+
+.zippy-build-update{position:fixed;top:calc(9px + env(safe-area-inset-top,0px));left:50%;transform:translateX(-50%);z-index:1001;width:min(94%,460px);display:flex;align-items:center;gap:10px;padding:9px 11px;border:1px solid var(--line);border-radius:15px;background:var(--surface);box-shadow:0 8px 30px #0005;color:var(--text);font-size:13px}.zippy-build-update span{flex:1}.zippy-build-update button{color:var(--accent);padding:6px 8px;font-weight:650}.zippy-build-update button:last-child{font-size:18px;color:var(--muted);line-height:1}

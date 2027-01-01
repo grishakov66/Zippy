@@ -987,4 +987,32 @@ async function openSearchHit(id){
 }
 
 initialize();
-if('serviceWorker' in navigator && location.protocol==='https:') navigator.serviceWorker.register('./zippy-sw.js').catch(()=>{});
+if('serviceWorker' in navigator && location.protocol==='https:'){
+ navigator.serviceWorker.register('./zippy-sw.js',{updateViaCache:'none'}).then(registration=>registration.update().catch(()=>{})).catch(()=>{});
+}
+// Detect newer app shells when returning to an already open tab. Never reload
+// while someone is typing: show an explicit update action instead.
+function installBuildCheck(){
+ const script=document.querySelector('script[src*="app.js?v="]');if(!script)return;
+ const current=new URL(script.src,location.href).searchParams.get('v');if(!current)return;
+ let checking=false,last=0,notified=false;
+ async function check(){
+  if(document.hidden||checking||notified||Date.now()-last<30000||navigator.onLine===false)return;
+  last=Date.now();checking=true;
+  try{
+   const url=new URL('./',location.href);url.searchParams.set('check',String(Date.now()));
+   const result=await fetch(url,{cache:'no-store',credentials:'same-origin'});if(!result.ok)return;
+   const doc=new DOMParser().parseFromString(await result.text(),'text/html');const newer=doc.querySelector('script[src*="app.js?v="]');
+   const version=newer&&new URL(newer.getAttribute('src'),url).searchParams.get('v');if(!version||version===current)return;
+   notified=true;
+   const box=document.createElement('div');box.className='zippy-build-update';box.setAttribute('role','status');
+   const label=document.createElement('span');label.textContent=activeLocale()==='ru'?'Доступна новая версия Zippy':'A new Zippy version is available';
+   const button=document.createElement('button');button.type='button';button.textContent=activeLocale()==='ru'?'Обновить':'Update';
+   button.onclick=()=>{const next=new URL(location.href);next.searchParams.set('v',version);location.replace(next.href)};
+   const dismiss=document.createElement('button');dismiss.type='button';dismiss.textContent='×';dismiss.setAttribute('aria-label',tr('Закрыть'));dismiss.onclick=()=>box.remove();
+   box.append(label,button,dismiss);document.body.append(box);
+  }catch{}finally{checking=false}
+ }
+ document.addEventListener('visibilitychange',()=>{if(!document.hidden)check()});window.addEventListener('focus',check);window.addEventListener('online',check);setInterval(check,120000);check();
+}
+if(location.protocol==='https:'&&typeof window.addEventListener==='function')installBuildCheck();
