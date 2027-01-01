@@ -111,3 +111,10 @@ Object.assign(ZIPPY_MESSAGES.en,{
  'Пока нет вложений':'No attachments yet','Не удалось загрузить вложения':'Could not load attachments','Не удалось открыть канал':'Could not open channel',
  'Канал создан, но не удалось добавить его в профиль':'Channel created, but could not feature it'
 });
+
+Object.assign(ZIPPY_MESSAGES.en,{
+ 'Фото профиля':'Profile photo','Открыть фото полностью':'Open full photo','Изменить имя контакта':'Edit contact name',
+ 'Это имя видно только тебе. Настоящий @username не изменится.':'Only you can see this name. Their real @username will not change.',
+ 'Контакт будет добавлен в твой список.':'The person will be added to your contacts.',
+ 'Вернуть исходное имя':'Restore original name','Имя контакта сохранено':'Contact name saved','Не удалось сохранить имя контакта.':'Could not save contact name.'
+});

@@ -188,3 +188,19 @@ html[dir=rtl] .conversation-back svg{transform:scaleX(-1)}
 #profile-extra select{width:100%}
 @media(max-width:340px){.profile-quick-actions{grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-flow:row}.profile-media-tabs button{padding:7px 8px}}
 @media(prefers-reduced-motion:reduce){.profile-portrait-trigger{transition:none}}
+
+/* Three photo states: compact, square, then the original image in a viewer. */
+.rich-profile-page .rich-profile-cover{background:var(--bg)}
+.rich-profile-page .profile-portrait-trigger{touch-action:pan-y;user-select:none;-webkit-user-select:none}
+.rich-profile-page .conversation-profile-scroll{touch-action:pan-y;overscroll-behavior-y:contain;min-height:0}
+.rich-profile-page .conversation-profile-identity{transform:translateY(var(--profile-pull,0px))}
+.rich-profile-page .profile-portrait-trigger.expanded{width:min(100%,500px);border-radius:18px}
+.zippy-profile-photo-view{position:fixed;inset:0;z-index:50;height:100%;height:100dvh;max-width:none;background:#000;color:#fff;align-items:center;justify-content:center;overscroll-behavior:none;touch-action:none;user-select:none}
+.profile-photo-full-toolbar{position:absolute;top:max(12px,env(safe-area-inset-top,0px));left:15px;z-index:2}
+.profile-photo-full-toolbar .round{background:#202024c9;color:#fff;border:1px solid #ffffff20;width:44px;height:44px}
+.profile-full-portrait{width:100%;height:100%;display:flex;align-items:center;justify-content:center;transform:translateY(var(--profile-pull,0px))}
+.profile-full-portrait .avatar.big{border:0;box-shadow:none;border-radius:0;width:min(100vw,100dvh);height:min(100vw,100dvh);font-size:clamp(100px,42vw,240px);max-width:100%;max-height:100%;overflow:hidden;background:linear-gradient(145deg,#a17de9,#6545b8)}
+.profile-full-portrait .saved-avatar{background:linear-gradient(145deg,#6bd3ec,#1684ce)}
+.profile-full-portrait .avatar.big svg{width:45%;height:45%}
+.profile-full-portrait .avatar.big:has(img){width:100%;height:100%;background:#000}
+.profile-full-portrait .avatar.big img{display:block;width:100%;height:100%;object-fit:contain;object-position:center;pointer-events:none}
