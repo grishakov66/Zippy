@@ -194,6 +194,7 @@ const STORE_META={
 };
 const STORE_LABELS={'cp-premium':'Zippy Premium','cp-stars':'Звёзды Zippy','cp-market':'Рынок подарков','cp-send':'Отправить подарок','cp-gifts':'Мои подарки','cp-topup':'Пополнение Zippy Stars'};
 const STORE_PACKS=[50,100,250,500,1000,2500];
+const STORE_PLANS=[['two_year','24 месяца'],['year','12 месяцев'],['month','1 месяц']];
 const STORE_ACCENTS=['#b882ff','#79a9ff','#77d8c7','#ffb660'];
 const isStoreRoute=r=>Object.prototype.hasOwnProperty.call(STORE_LABELS,r);
 function hasStorePremium(){return !!(state.user?.premium||state.user?.role==='owner')}
@@ -251,17 +252,21 @@ function storeTabs(items,current,action){
 function storeBenefit(icon,title,description,status=''){
  return '<div class="cp-benefit"><span class="cp-benefit-icon">'+ico(icon)+'</span><div><b>'+h(tr(title))+'</b><small>'+h(tr(description))+'</small></div>'+(status?'<span class="cp-benefit-state">'+h(tr(status))+'</span>':'')+'</div>';
 }
+function storePlanName(id){return tr(STORE_PLANS.find(p=>p[0]===id)?.[1]||'1 месяц')}
 function storePremiumPage(s){
  const active=hasStorePremium();
- return '<div class="cp-page cp-premium-page"><section class="cp-premium-hero"><div class="cp-premium-mark" aria-hidden="true"><span>'+ico('bolt')+'</span></div><h2>Zippy Premium</h2><p>'+h(tr('Больше возможностей в твоём Zippy.'))+'</p><span class="cp-status'+(active?' active':'')+'">'+ico(active?'check':'info')+h(tr(active?'Premium активен':'Premium не подключён'))+'</span></section>'+
+ return '<div class="cp-page cp-premium-page"><section class="cp-premium-hero" aria-label="'+h(tr(active?'Premium активен':'Premium не подключён'))+'"><div class="cp-premium-mark" aria-hidden="true">'+ico('bolt')+'</div><h2>Zippy Premium</h2><p>'+h(tr('Больше возможностей в твоём Zippy.'))+'</p>'+(active?'<span class="cp-status active">'+ico('check')+h(tr('Premium активен'))+'</span>':'')+'</section>'+
+ '<section class="cp-section cp-plan-section"><h2>'+h(tr('Выбрать подписку'))+'</h2><div class="cp-plans">'+STORE_PLANS.map(([id,label])=>'<button type="button" class="cp-plan '+(s.plan===id?'selected':'')+'" data-act="cp-plan:'+id+'" aria-pressed="'+(s.plan===id)+'"><i aria-hidden="true">'+(s.plan===id?ico('check'):'')+'</i><span>'+h(tr(label))+'</span></button>').join('')+'</div><p class="cp-plan-note">'+h(tr(active?'Твой Premium уже активен':'Оплата подписки пока не подключена. Стоимость будет указана до оплаты.'))+'</p></section>'+
  '<section class="cp-section"><h2>'+h(tr('Возможности'))+'</h2><div class="cp-benefit-list">'+
  storeBenefit('crown','Значок Premium','Особая отметка в твоём профиле',active?'Активен':'Premium')+
  storeBenefit('palette','Премиум-цвета','Дополнительные цвета оформления',active?'Активен':'Premium')+
  storeBenefit('clip','Увеличенные лимиты файлов','Планируется после обновления хранилища','В разработке')+
  storeBenefit('mic','Расшифровка голосовых','Планируется в будущей версии','В разработке')+'</div></section>'+
- '<section class="cp-section"><h2>'+h(tr('Премиум-цвета'))+'</h2><div class="cp-accent-grid">'+STORE_ACCENTS.map((c,i)=>'<button class="cp-accent-choice" style="--preview-accent:'+c+'" type="button" '+(!active?'disabled ':'')+'data-act="cp-accent:'+c+'" aria-label="'+h(tr(['Сиреневый','Голубой','Мятный','Золотой'][i]))+'" aria-pressed="'+(state.local.accent===c)+'"><span></span>'+h(tr(['Сиреневый','Голубой','Мятный','Золотой'][i]))+'</button>').join('')+'</div>'+(!active?'<p class="caption">'+h(tr('Доступно с активным Premium.'))+'</p>':'')+'</section>'+
- (active?'<section class="cp-panel"><b>'+h(tr('Твой Premium уже активен'))+'</b><p>'+h(tr('Статус подтверждён аккаунтом Zippy.'))+'</p></section>':
- '<section class="cp-section"><h2>'+h(tr('Выбрать подписку'))+'</h2><div class="cp-plans">'+[['month','1 месяц'],['year','12 месяцев']].map(([id,label])=>'<button type="button" class="cp-plan '+(s.plan===id?'selected':'')+'" data-act="cp-plan:'+id+'" aria-pressed="'+(s.plan===id)+'"><span>'+h(tr(label))+'</span><i aria-hidden="true">'+(s.plan===id?ico('check'):'')+'</i></button>').join('')+'</div><button class="cp-primary cp-premium-button" data-act="cp-billing:premium">'+h(tr('Подключить Premium'))+'</button><p class="cp-payment-notice">'+h(tr('Оплата подписки пока не подключена. Стоимость будет указана до оплаты.'))+'</p></section>')+'</div>';
+ '<section class="cp-section"><h2>'+h(tr('Премиум-цвета'))+'</h2><div class="cp-accent-grid">'+STORE_ACCENTS.map((c,i)=>'<button class="cp-accent-choice" style="--preview-accent:'+c+'" type="button" '+(!active?'disabled ':'')+'data-act="cp-accent:'+c+'" aria-label="'+h(tr(['Сиреневый','Голубой','Мятный','Золотой'][i]))+'" aria-pressed="'+(state.local.accent===c)+'"><span></span>'+h(tr(['Сиреневый','Голубой','Мятный','Золотой'][i]))+'</button>').join('')+'</div>'+(!active?'<p class="caption">'+h(tr('Доступно с активным Premium.'))+'</p>':'')+'</section></div>';
+}
+function storePremiumFooter(s){
+ const active=hasStorePremium();
+ return '<footer class="cp-premium-footer">'+(active?'<button type="button" class="cp-primary cp-premium-button" data-act="back">'+ico('check')+h(tr('Готово'))+'</button>':'<button type="button" class="cp-primary cp-premium-button" data-act="cp-billing:premium">'+h(tr('Подключить Premium'))+' · '+h(storePlanName(s.plan))+'</button>')+'</footer>';
 }
 function storeLedgerHTML(s){
  if(!s.data||s.status==='error')return storeDataStatus(s);
@@ -325,7 +330,7 @@ function updateStorePanel(selector,html){const el=$(selector);if(el)el.innerHTML
 function updateStoreTabs(action,value){document.querySelectorAll('[data-act^="'+action+':"]').forEach(b=>{const sel=b.dataset.act===action+':'+value;b.classList.toggle('active',sel);b.setAttribute('aria-selected',String(sel))})}
 function storeBilling(kind){
  const s=storeSession();
- const desc=kind==='premium'?(s.plan==='year'?tr('12 месяцев'):tr('1 месяц')):storeAmount(s.pack)+' Zippy Stars';
+ const desc=kind==='premium'?storePlanName(s.plan):storeAmount(s.pack)+' Zippy Stars';
  sheet(tr('Оплата пока недоступна'),'<div class="cp-billing-sheet"><div class="cp-list-icon">'+(kind==='premium'?ico('crown'):storeCoin())+'</div><b>'+h(desc)+'</b><p>'+h(tr('Платёжная система ещё не подключена. Никаких платежей не создано и деньги не списаны.'))+'</p><button class="cp-primary" data-act="close">'+h(tr('Понятно'))+'</button></div>');
 }
 function storeItemSheet(sku){
@@ -363,7 +368,7 @@ async function handleStoreAction(op,v){
  const s=storeSession();switch(op){
  case'cp-retry':await loadStoreData(true);break;
  case'cp-billing':if(['premium','stars'].includes(v))storeBilling(v);break;
- case'cp-plan':if(['month','year'].includes(v)){s.plan=v;renderStorePreservingScroll()}break;
+ case'cp-plan':if(STORE_PLANS.some(p=>p[0]===v)){s.plan=v;renderStorePreservingScroll()}break;
  case'cp-pack':if(STORE_PACKS.includes(Number(v))){s.pack=Number(v);renderStorePreservingScroll()}break;
  case'cp-accent':if(hasStorePremium()&&STORE_ACCENTS.includes(v)){state.local.accent=v;saveLocal();applyTheme();render();toast(tr('Сохранено'))}break;
  case'cp-market-filter':if(['all','free','paid'].includes(v)){s.marketFilter=v;updateStoreTabs(op,v);updateStorePanel('#cp-market-grid',storeMarketGrid(s))}break;
@@ -388,7 +393,7 @@ else if(r==='calls'){header=head(tr('Звонки'),btn('more','calls-options',t
 else if(r==='search'){header=head(tr('Поиск'));let k=state.local.searchKind||'all';content=searchBox(tr('Поиск в Zippy'))+`<div class="tabs search-tabs">${[['all',tr('Все')],['people',tr('Люди')],['messages',tr('Сообщения')],['groups',tr('Группы')],['channels',tr('Каналы')],['media',tr('Медиа')],['files',tr('Файлы')],['voice',tr('Голосовые')],['video',tr('Видео')],['links',tr('Ссылки')]].map(([x,label])=>`<button class="tab ${x===k?'active':''}" data-act="search-kind:${x}">${label}</button>`).join('')}</div><div id="list">${listSearch()}</div>`}
 else if(r==='profile'){header='';content=`${trMarkup("<section class=\"profile-cover\"><div class=\"cover-controls\"><button class=\"cover-share\" data-act=\"invite\" aria-label=\"Поделиться профилем\">")}${ico('share')}${trMarkup("</button><button class=\"cover-edit\" data-act=\"edit-profile\">Изменить</button></div><div class=\"cover-pattern-text\" aria-hidden=\"true\">")}${ico('bolt')}</div><div class="profile-id"><div class="profile-portrait">${avatar(p,'big gold')}${trMarkup("<button class=\"photo-edit\" data-act=\"avatar-edit\" aria-label=\"Изменить фото\">")}${ico('camera')}</button></div><button class="status-pill" data-act="status-edit">${ico('smile')}<span>${h(state.local.profileStatus||tr('Установить статус'))}</span></button></div></section><section class="profile-info"><h1>${h(name(p))} ${state.user.verified||state.user.role==='owner'?'<span class="verified">✦</span>':''}</h1><div class="profile-identifiers"><button class="profile-username" data-act="edit-profile">${p.username?'@'+h(p.username):tr('@ Добавить имя пользователя')}</button>${state.user.phone?`<span class="profile-phone">${h(state.user.phone)}</span>`:''}</div>${state.user.premium||state.user.role==='owner'?'<button type="button" class="premium" data-act="go:cp-premium">✦ Zippy Premium</button>':''}${p.bio?`<p class="profile-bio">${h(p.bio)}</p>`:''}</section><div class="profile-groups">${settingsRows()}</div>`}
 else if(r==='settings'){header=head(tr('Настройки'),'',true);content=settingsRows()}
-else{let x=subpage(r);header=head(x.title,'',true);content=x.html}root.innerHTML=`<div class="app">${state.demo?trMarkup('<div class="demo-mark">Демонстрация · данные на устройстве</div>'):''}${header}<main class="body ${r==='profile'?'profile-body':''}">${content}</main>${nav()}</div>`;if(r==='language'){const field=$('#language-search');if(field)field.oninput=()=>{languageQuery=field.value;$('#languages-list').innerHTML=languageRows()}}let input=$('#page-search');if(input)input.oninput=()=>{state.search=input.value;renderList();if(state.route==='search')scheduleGlobalSearch()};if(r==='privacy'||r==='notifications'||r==='appearance')bindSettings();if(r==='privacy'){const d=$('#phone-discovery');if(d)d.onchange=saveDiscovery}if(r==='devices'&&!state.demo)loadDevices();if(r==='staff'&&!state.demo)loadStaff();if(isStoreRoute(r))bindStorePage(r);updateUnreadBadge()}
+else{let x=subpage(r);header=r==='cp-premium'?'<header class="top sub cp-premium-top">'+btn('back','back',tr('Назад'))+'</header>':head(x.title,'',true);content=x.html}root.innerHTML=`<div class="app">${state.demo?trMarkup('<div class="demo-mark">Демонстрация · данные на устройстве</div>'):''}${header}<main class="body ${r==='profile'?'profile-body':r==='cp-premium'?'cp-premium-body':''}">${content}</main>${r==='cp-premium'?storePremiumFooter(storeSession()):nav()}</div>`;if(r==='language'){const field=$('#language-search');if(field)field.oninput=()=>{languageQuery=field.value;$('#languages-list').innerHTML=languageRows()}}let input=$('#page-search');if(input)input.oninput=()=>{state.search=input.value;renderList();if(state.route==='search')scheduleGlobalSearch()};if(r==='privacy'||r==='notifications'||r==='appearance')bindSettings();if(r==='privacy'){const d=$('#phone-discovery');if(d)d.onchange=saveDiscovery}if(r==='devices'&&!state.demo)loadDevices();if(r==='staff'&&!state.demo)loadStaff();if(isStoreRoute(r))bindStorePage(r);updateUnreadBadge()}
 function renderList(){const l=$('#list');if(l)l.innerHTML=state.route==='chats'?listChats():state.route==='contacts'?listContacts():listSearch()}
 function toggle(label,k,def=false,server=false){let v=server?state.prefs[k]:state.local[k];return `<label class="row"><span class="label">${h(label)}</span><input type="checkbox" class="toggle" data-${server?'pref':'local'}="${k}" ${v??def?'checked':''}></label>`}
 function selectRow(label,key,options,def,server=false){let v=(server?state.prefs[key]:state.local[key])??def;return `<label class="row"><span class="label">${h(label)}</span><select data-${server?'pref':'local'}="${key}">${options.map(([a,b])=>`<option value="${h(a)}" ${String(v)===String(a)?'selected':''}>${h(b)}</option>`).join('')}</select></label>`}

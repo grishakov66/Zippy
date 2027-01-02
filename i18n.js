@@ -168,3 +168,6 @@ for(const [locale,labels] of Object.entries({
  es:{'Звёзды Zippy':'Estrellas Zippy','Отправить подарок':'Enviar regalo','Выбери подарок':'Elige un regalo','Выбери подарок, затем укажи получателя.':'Elige un regalo y luego selecciona al destinatario.'},
  uk:{'Звёзды Zippy':'Зірки Zippy','Отправить подарок':'Надіслати подарунок','Выбери подарок':'Вибери подарунок','Выбери подарок, затем укажи получателя.':'Вибери подарунок, а потім одержувача.'}
 })){if(ZIPPY_MESSAGES[locale])Object.assign(ZIPPY_MESSAGES[locale],labels)}
+
+// Extended Zippy Premium period.
+for(const [locale,label] of Object.entries({en:"24 months","zh-Hans":"24 个月",ja:"24か月",pt:"24 meses",es:"24 meses",uk:"24 місяці"})){if(ZIPPY_MESSAGES[locale])ZIPPY_MESSAGES[locale]["24 месяца"]=label}
