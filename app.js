@@ -205,7 +205,7 @@ function storeSession(){
 }
 function resetStoreSession(){cpStore.owner=null;cpStore.data=null;cpStore.status='idle'}
 function storeAmount(n){return new Intl.NumberFormat(activeLocale()).format(Number(n)||0)}
-function storeCoin(){return '<span class="cp-coin" aria-hidden="true">'+ico('stars')+'</span>'}
+function storeCoin(large=false){return '<span class="'+(large?'cp-big-coin':'cp-coin')+'" aria-hidden="true"><span class="cp-star-body"></span></span>'}
 function storePrice(n){return Number(n)===0?'<span class="cp-free">'+h(tr('Бесплатно'))+'</span>':'<span class="cp-price">'+storeCoin()+h(storeAmount(n))+'</span>'}
 function storeArt(sku,large=false){const m=STORE_META[sku];return '<span class="cp-art cp-art-'+h(m?.art||'spark')+(large?' cp-art-large':'')+'" aria-hidden="true"><span class="cp-art-ring"></span><span class="cp-art-icon">'+ico(m?.icon||'gift')+'</span></span>'}
 function storePopularRows(){
@@ -267,16 +267,16 @@ function storeLedgerHTML(s){
  if(!s.data||s.status==='error')return storeDataStatus(s);
  const entries=s.data.ledger.filter(x=>s.ledgerFilter==='all'||s.ledgerFilter==='in'&&x.amount>0||s.ledgerFilter==='out'&&x.amount<0);
  if(!entries.length)return '<div class="cp-empty">'+ico('history')+'<b>'+h(tr('Операций пока нет'))+'</b><p>'+h(tr('Здесь появятся пополнения и расходы Zippy Stars.'))+'</p></div>';
- return '<div class="cp-list">'+entries.map(x=>'<div class="cp-list-row"><span class="cp-list-icon">'+ico(x.amount<0?'gift':'stars')+'</span><div><b>'+h(tr(x.amount<0?'Подарок':'Пополнение'))+'</b><small>'+h(date(x.created_at))+'</small></div><b class="'+(x.amount>0?'cp-positive':'')+'">'+(x.amount>0?'+':'−')+h(storeAmount(Math.abs(x.amount)))+' '+storeCoin()+'</b></div>').join('')+'</div>';
+ return '<div class="cp-list">'+entries.map(x=>'<div class="cp-list-row"><span class="cp-list-icon">'+(x.amount<0?ico('gift'):storeCoin())+'</span><div><b>'+h(tr(x.amount<0?'Подарок':'Пополнение'))+'</b><small>'+h(date(x.created_at))+'</small></div><b class="'+(x.amount>0?'cp-positive':'')+'">'+(x.amount>0?'+':'−')+h(storeAmount(Math.abs(x.amount)))+' '+storeCoin()+'</b></div>').join('')+'</div>';
 }
 function storeStarsPage(s){
  const balance=s.data&&s.status!=='error'?storeAmount(s.data.balance):'—';
- return '<div class="cp-page cp-stars-page"><section class="cp-balance-hero"><div class="cp-big-coin">'+ico('stars')+'</div><p>'+h(tr('Твой баланс'))+'</p><h2>'+h(balance)+' <span>Zippy Stars</span></h2><div class="cp-balance-buttons"><button class="cp-primary cp-gold-button" data-act="go:cp-topup">'+ico('plus')+h(tr('Пополнить'))+'</button><button class="cp-outline" data-act="go:cp-market">'+ico('store')+h(tr('Рынок'))+'</button></div></section>'+
+ return '<div class="cp-page cp-stars-page"><section class="cp-balance-hero">'+storeCoin(true)+'<p>'+h(tr('Твой баланс'))+'</p><h2>'+h(balance)+' <span>Zippy Stars</span></h2><div class="cp-balance-buttons"><button class="cp-primary cp-gold-button" data-act="go:cp-topup">'+ico('plus')+h(tr('Пополнить'))+'</button><button class="cp-outline" data-act="go:cp-market">'+ico('store')+h(tr('Рынок'))+'</button></div></section>'+
  '<section class="cp-section"><h2>'+h(tr('История операций'))+'</h2>'+storeTabs([['all','Все'],['in','Пополнения'],['out','Расходы']],s.ledgerFilter,'cp-ledger-filter')+'<div id="cp-ledger">'+storeLedgerHTML(s)+'</div></section>'+
  '<p class="cp-payment-notice">'+h(tr('Zippy Stars предназначены только для цифровых предметов внутри Zippy. Обмен на деньги не предусмотрен.'))+'</p></div>';
 }
 function storeTopupPage(s){
- return '<div class="cp-page cp-topup-page"><section class="cp-topup-intro"><div class="cp-big-coin">'+ico('stars')+'</div><h2>'+h(tr('Выбери количество Zippy Stars'))+'</h2><p>'+h(tr('Используй Zippy Stars для подарков в каталоге.'))+'</p></section>'+
+ return '<div class="cp-page cp-topup-page"><section class="cp-topup-intro">'+storeCoin(true)+'<h2>'+h(tr('Выбери количество Zippy Stars'))+'</h2><p>'+h(tr('Используй Zippy Stars для подарков в каталоге.'))+'</p></section>'+
  '<div class="cp-pack-grid">'+STORE_PACKS.map(n=>'<button class="cp-pack '+(s.pack===n?'selected':'')+'" data-act="cp-pack:'+n+'" aria-pressed="'+(s.pack===n)+'"><span>'+storeCoin()+'</span><b>'+h(storeAmount(n))+'</b><small>Zippy Stars</small><i aria-hidden="true">'+(s.pack===n?ico('check'):'')+'</i></button>').join('')+'</div><section class="cp-panel cp-pay-summary"><div><span>'+h(tr('Выбрано'))+'</span><b>'+h(storeAmount(s.pack))+' Zippy Stars</b></div><button class="cp-primary cp-gold-button" data-act="cp-billing:stars">'+h(tr('Продолжить'))+'</button><p class="cp-payment-notice">'+h(tr('Платёжная система пока не подключена. Денежные средства не списываются.'))+'</p></section></div>';
 }
 function storeMarketGrid(s){
@@ -326,7 +326,7 @@ function updateStoreTabs(action,value){document.querySelectorAll('[data-act^="'+
 function storeBilling(kind){
  const s=storeSession();
  const desc=kind==='premium'?(s.plan==='year'?tr('12 месяцев'):tr('1 месяц')):storeAmount(s.pack)+' Zippy Stars';
- sheet(tr('Оплата пока недоступна'),'<div class="cp-billing-sheet"><div class="cp-list-icon">'+ico(kind==='premium'?'crown':'stars')+'</div><b>'+h(desc)+'</b><p>'+h(tr('Платёжная система ещё не подключена. Никаких платежей не создано и деньги не списаны.'))+'</p><button class="cp-primary" data-act="close">'+h(tr('Понятно'))+'</button></div>');
+ sheet(tr('Оплата пока недоступна'),'<div class="cp-billing-sheet"><div class="cp-list-icon">'+(kind==='premium'?ico('crown'):storeCoin())+'</div><b>'+h(desc)+'</b><p>'+h(tr('Платёжная система ещё не подключена. Никаких платежей не создано и деньги не списаны.'))+'</p><button class="cp-primary" data-act="close">'+h(tr('Понятно'))+'</button></div>');
 }
 function storeItemSheet(sku){
  const session=storeSession(),item=session.data?.catalog.find(x=>x.sku===sku&&x.active),meta=STORE_META[sku],u=state.user?.id;
