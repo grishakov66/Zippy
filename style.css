@@ -341,27 +341,28 @@ html[dir=rtl] .conversation-back svg{transform:scaleX(-1)}
 .cp-price,.cp-free{font-size:12px;font-weight:650;border-radius:11px;padding:5px 8px;display:inline-flex;gap:5px;align-items:center;width:fit-content;color:#e5bd6e;background:#c18b341a}
 .cp-free{background:#54b5901b;color:#53cba0}
 :root.light .cp-price{color:#94621d}:root.light .cp-free{color:#127a52}
-/* Original gift art: each object is a simple geometric sculptural icon. */
-.cp-art{--art1:#5a3f9c;--art2:#151528;--art3:#d5b8ff;display:grid;place-items:center;position:relative;isolation:isolate;overflow:hidden;width:100%;aspect-ratio:1.17;background:radial-gradient(ellipse at 30% 15%,var(--art1),transparent 78%),var(--art2);color:var(--art3)}
-.cp-art::before{position:absolute;content:"";width:68%;aspect-ratio:1;border:1px solid #ffffff23;border-radius:44%;transform:rotate(26deg);box-shadow:0 0 20px #0001}
-.cp-art::after{position:absolute;content:"";width:120%;height:35%;background:radial-gradient(ellipse,#0005,transparent 60%);bottom:1%;z-index:-1}
-.cp-art-ring{position:absolute;inset:15%;border-radius:50%;border:1px solid #ffffff13;transform:rotate(-28deg) scaleY(.7)}
-.cp-art-icon{width:49%;aspect-ratio:1;display:grid;place-items:center;border-radius:27%;background:color-mix(in srgb,var(--art1) 62%,#fff 12%);box-shadow:inset 0 1px 2px #ffffff52,0 8px 17px #0004;transform:rotate(-9deg)}
-.cp-art-icon svg{width:66%;height:66%;stroke-width:1.6;filter:drop-shadow(0 4px 3px #0004);transform:rotate(9deg)}
-.cp-art-spark{--art1:#5a46b8;--art2:#171631;--art3:#ffdf64}
-.cp-art-spark .cp-art-icon svg{fill:#ffdf64;stroke:#ffdf64}
-.cp-art-thanks{--art1:#b84f87;--art2:#34182e;--art3:#ffb5cd}
-.cp-art-thanks .cp-art-icon svg{fill:#fa9fbe}
-.cp-art-crystal{--art1:#7555c7;--art2:#221537;--art3:#e5d4ff}
-.cp-art-crystal .cp-art-icon svg{fill:#b180fa66}
-.cp-art-comet{--art1:#3f7ca8;--art2:#15283e;--art3:#c1ecff}
-.cp-art-aurora{--art1:#2c9f91;--art2:#112d32;--art3:#c4f7d9}
-.cp-art-orbit{--art1:#b08746;--art2:#292018;--art3:#ffe4b0}
-.cp-art-large{width:min(180px,65vw);flex:none;aspect-ratio:1;border-radius:24px}
-.cp-gift-banner{display:flex;align-items:center;gap:14px;padding:12px;border-radius:21px;background:var(--surface);border:1px solid var(--line)}
-.cp-gift-banner .cp-art{width:78px;flex:none;border-radius:18px;aspect-ratio:1}
-.cp-gift-banner>div{min-width:0}.cp-gift-banner h2{font-size:19px}.cp-gift-banner p{font-size:12px;color:var(--muted);margin-top:6px}
-.cp-gift-empty .cp-art{margin:0 auto 5px}
+/* Original illustrated catalog, drawn as a single lightweight transparent sprite atlas. */
+.cp-art{display:grid;place-items:center;width:100%;aspect-ratio:1.22;background:var(--surface2);overflow:hidden;flex:none}
+.cp-gift-illustration{display:block;width:78%;max-width:170px;aspect-ratio:1;background-image:url("gift-catalog.webp?v=1");background-repeat:no-repeat;background-size:500% 800%;background-position:var(--gift-x) var(--gift-y)}
+.cp-art-large{width:min(200px,65vw);aspect-ratio:1;border-radius:20px;background:var(--surface2)}
+.cp-art-large .cp-gift-illustration{width:90%;max-width:none}
+.cp-art-fallback svg{width:44px;height:44px;color:var(--accent)}
+.cp-product-title{gap:4px;padding:11px 12px 12px}
+.cp-product-title b{font-size:14px;line-height:1.25}
+.cp-product-title small{color:var(--muted);font-size:10px}
+.cp-product-title .cp-price{margin-top:4px;align-items:center}
+.cp-gift-empty{padding:30px 16px;gap:12px}
+.cp-gift-empty>svg{width:42px;height:42px;color:var(--muted)}
+.cp-market-category{display:flex;align-items:center;gap:6px;overflow:auto;scrollbar-width:none;padding:1px 0 3px;flex:none}
+.cp-market-category button{padding:8px 12px;border:1px solid var(--line);background:var(--surface);border-radius:15px;white-space:nowrap;color:var(--muted);font-size:12px;min-height:36px}
+.cp-market-category button.active{color:var(--accent);background:var(--accent-soft);border-color:var(--accent)}
+.cp-market-filters{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.cp-filter-field{display:flex;flex-direction:column;min-width:0;gap:5px;color:var(--muted);font-size:11px}
+.cp-filter-field select{width:100%;min-width:0;height:40px;padding:7px 10px;border-radius:12px;background:var(--surface);color:var(--text);border:1px solid var(--line);font-size:12px}
+.cp-filter-field:last-child{grid-column:1/-1}
+.cp-catalog-count{font-size:12px;color:var(--muted);margin:0 0 9px 2px}
+.cp-market-banner{background:var(--surface)}
+.cp-gift-shortcuts .cp-outline{color:var(--text);background:var(--surface2);border-color:var(--line)}
 .cp-item-sheet,.cp-billing-sheet{display:flex;flex-direction:column;align-items:center;text-align:center;gap:11px;padding:4px 0 12px}
 .cp-item-sheet h2{font-size:23px}.cp-item-sheet>p,.cp-billing-sheet>p{font-size:14px;color:var(--muted);line-height:1.45}
 .cp-item-sheet .cp-price,.cp-item-sheet .cp-free{font-size:15px}

@@ -184,31 +184,34 @@ icons.aurora='M3 17c5-11 8-13 11-6s4 4 7-4 M3 12c5-11 8-13 11-6s4 4 7-4 M3 22c5-
 icons.orbit='M12 4a8 8 0 1 0 0 16 8 8 0 1 0 0-16 M3 8c4-3 16 2 18 6s-8 5-15 1 M12 9h.01';
 icons.history='M3 11a9 9 0 1 1 2.6 6.4 M3 4v7h7 M12 7v5l4 3';
 icons.wallet='M4 5h15v4H4z M4 9h17v12H4z M16 13h5v4h-5z';
-const STORE_META={
- spark:{title:'Искра',description:'Маленький знак внимания в цветах Zippy.',icon:'bolt',art:'spark'},
- thanks:{title:'Спасибо',description:'Тёплый способ сказать спасибо.',icon:'heart',art:'thanks'},
- crystal:{title:'Кристалл',description:'Сияющий фиолетовый кристалл.',icon:'gem',art:'crystal'},
- comet:{title:'Комета',description:'Космический подарок для особого момента.',icon:'comet',art:'comet'},
- aurora:{title:'Сияние',description:'Переливы северного сияния.',icon:'aurora',art:'aurora'},
- orbit:{title:'Орбита',description:'Миниатюрная планета в кольцах света.',icon:'orbit',art:'orbit'}
-};
+const STORE_META={"spark":{"title":"Spark","collection":"space","kind":"star","art":0,"price":0},"thanks":{"title":"Thank You","collection":"love","kind":"heart","art":1,"price":0},"winter_globe":{"title":"Winter Globe","collection":"winter","kind":"globe","art":2,"price":80},"winter_ornament":{"title":"Crimson Ornament","collection":"winter","kind":"ornament","art":3,"price":45},"gold_ornament":{"title":"Golden Ornament","collection":"winter","kind":"ornament","art":4,"price":50},"winter_tree":{"title":"Evergreen Tree","collection":"winter","kind":"tree","art":5,"price":75},"winter_ginger":{"title":"Gingerbread Buddy","collection":"winter","kind":"ginger","art":6,"price":35},"winter_stocking":{"title":"Holiday Stocking","collection":"winter","kind":"stocking","art":7,"price":55},"winter_parcel":{"title":"Midnight Parcel","collection":"winter","kind":"parcel","art":8,"price":90},"snow_parcel":{"title":"Snow Day Parcel","collection":"winter","kind":"parcel","art":9,"price":70},"winter_cane":{"title":"Candy Cane","collection":"winter","kind":"candy","art":10,"price":25},"winter_flake":{"title":"Snowflake Charm","collection":"winter","kind":"snowflake","art":11,"price":65},"rose_bouquet":{"title":"Rose Bouquet","collection":"love","kind":"bouquet","art":12,"price":65},"tulip_bouquet":{"title":"Tulip Bouquet","collection":"love","kind":"bouquet","art":13,"price":45},"lavender_bouquet":{"title":"Lavender Bouquet","collection":"love","kind":"bouquet","art":14,"price":55},"rose_heart":{"title":"Rose Heart","collection":"love","kind":"heart","art":15,"price":40},"ruby_heart":{"title":"Ruby Heart","collection":"love","kind":"heart","art":16,"price":90},"love_letter":{"title":"Love Letter","collection":"love","kind":"letter","art":17,"price":30},"strawberry_cupcake":{"title":"Strawberry Cupcake","collection":"sweets","kind":"cupcake","art":18,"price":30},"blueberry_cupcake":{"title":"Blueberry Cupcake","collection":"sweets","kind":"cupcake","art":19,"price":35},"cocoa_cupcake":{"title":"Cocoa Cupcake","collection":"sweets","kind":"cupcake","art":20,"price":45},"cherry_cake":{"title":"Cherry Cake","collection":"sweets","kind":"cake","art":21,"price":65},"lemon_cake":{"title":"Lemon Cake","collection":"sweets","kind":"cake","art":22,"price":60},"choco_box":{"title":"Chocolate Box","collection":"sweets","kind":"chocolate","art":23,"price":75},"honey_bear":{"title":"Honey Bear","collection":"plush","kind":"bear","art":24,"price":65},"snow_bear":{"title":"Snow Bear","collection":"plush","kind":"bear","art":25,"price":80},"mint_bunny":{"title":"Mint Bunny","collection":"plush","kind":"bunny","art":26,"price":60},"peach_bunny":{"title":"Peach Bunny","collection":"plush","kind":"bunny","art":27,"price":60},"lavender_bunny":{"title":"Lavender Bunny","collection":"plush","kind":"bunny","art":28,"price":75},"cloud_cat":{"title":"Cloud Cat","collection":"plush","kind":"cat","art":29,"price":95},"comet":{"title":"Violet Comet","collection":"space","kind":"comet","art":30,"price":50},"aurora":{"title":"Aurora Star","collection":"space","kind":"star","art":31,"price":100},"orbit":{"title":"Saturn Charm","collection":"space","kind":"planet","art":32,"price":150},"moon_charm":{"title":"Moon Charm","collection":"space","kind":"moon","art":33,"price":70},"ocean_planet":{"title":"Ocean Planet","collection":"space","kind":"planet","art":34,"price":100},"crystal":{"title":"Amethyst Crystal","collection":"keepsakes","kind":"gem","art":35,"price":25},"emerald":{"title":"Emerald Crystal","collection":"keepsakes","kind":"gem","art":36,"price":75},"golden_crown":{"title":"Golden Crown","collection":"keepsakes","kind":"crown","art":37,"price":250},"amber_lantern":{"title":"Amber Lantern","collection":"keepsakes","kind":"lantern","art":38,"price":80},"ruby_lantern":{"title":"Ruby Lantern","collection":"keepsakes","kind":"lantern","art":39,"price":100}};
+const STORE_COLLECTIONS=[["all","Все"],["winter","New Year"],["love","Flowers & Love"],["sweets","Sweet Treats"],["plush","Plush Friends"],["space","Space"],["keepsakes","Keepsakes"]];
+const STORE_COLLECTION_ALIASES={winter:'новый год новогодний новогодние рождество зимние зима',love:'цветы любовь',sweets:'сладости десерты',plush:'мягкие игрушки',space:'космос',keepsakes:'сувениры украшения'};
+const STORE_TYPES={"globe":"Снежные шары","ornament":"Ёлочные украшения","tree":"Ёлочки","ginger":"Пряники","stocking":"Рождественские носки","parcel":"Подарочные коробки","candy":"Леденцы","snowflake":"Снежинки","bouquet":"Букеты","heart":"Сердца","letter":"Письма","cupcake":"Капкейки","cake":"Торты","chocolate":"Шоколад","bear":"Медвежата","bunny":"Зайчики","cat":"Котики","comet":"Кометы","star":"Звёзды","planet":"Планеты","moon":"Луна","gem":"Кристаллы","crown":"Короны","lantern":"Фонари"};
 const STORE_LABELS={'cp-premium':'Zippy Premium','cp-stars':'Звёзды Zippy','cp-market':'Рынок подарков','cp-send':'Отправить подарок','cp-gifts':'Мои подарки','cp-topup':'Пополнение Zippy Stars'};
 const STORE_PACKS=[50,100,250,500,1000,2500];
 const STORE_PLANS=[['two_year','24 месяца'],['year','12 месяцев'],['month','1 месяц']];
 const STORE_ACCENTS=['#b882ff','#79a9ff','#77d8c7','#ffb660'];
 const isStoreRoute=r=>Object.prototype.hasOwnProperty.call(STORE_LABELS,r);
 function hasStorePremium(){return !!(state.user?.premium||state.user?.role==='owner')}
-let cpStore={owner:null,status:'idle',data:null,loadedAt:0,marketFilter:'all',marketSort:'default',marketQuery:'',giftFilter:'received',ledgerFilter:'all',plan:'month',pack:100};
+let cpStore={owner:null,status:'idle',data:null,loadedAt:0,marketFilter:'all',marketKind:'all',marketPrice:'all',marketSort:'default',marketQuery:'',giftFilter:'received',ledgerFilter:'all',plan:'month',pack:100};
 function storeSession(){
  const u=state.user?.id||null;
- if(cpStore.owner!==u)cpStore={owner:u,status:'idle',data:null,loadedAt:0,marketFilter:'all',marketSort:'default',marketQuery:'',giftFilter:'received',ledgerFilter:'all',plan:'month',pack:100};
+ if(cpStore.owner!==u)cpStore={owner:u,status:'idle',data:null,loadedAt:0,marketFilter:'all',marketKind:'all',marketPrice:'all',marketSort:'default',marketQuery:'',giftFilter:'received',ledgerFilter:'all',plan:'month',pack:100};
  return cpStore;
 }
 function resetStoreSession(){cpStore.owner=null;cpStore.data=null;cpStore.status='idle'}
 function storeAmount(n){return new Intl.NumberFormat(activeLocale()).format(Number(n)||0)}
 function storeCoin(large=false){return '<span class="'+(large?'cp-big-coin':'cp-coin')+'" aria-hidden="true">'+ico('stars')+'</span>'}
-function storePrice(n){return Number(n)===0?'<span class="cp-free">'+h(tr('Бесплатно'))+'</span>':'<span class="cp-price">'+storeCoin()+h(storeAmount(n))+'</span>'}
-function storeArt(sku,large=false){const m=STORE_META[sku];return '<span class="cp-art cp-art-'+h(m?.art||'spark')+(large?' cp-art-large':'')+'" aria-hidden="true"><span class="cp-art-ring"></span><span class="cp-art-icon">'+ico(m?.icon||'gift')+'</span></span>'}
+function storePrice(n){return '<span class="cp-price" aria-label="'+h(storeAmount(n)+' Zippy Stars')+'">'+storeCoin()+h(storeAmount(n))+'</span>'}
+function storeCollectionName(id){return tr(STORE_COLLECTIONS.find(x=>x[0]===id)?.[1]||'Подарок')}
+function storeGiftType(m){return m?tr(STORE_TYPES[m.kind]||'Подарок'):tr('Подарок')}
+function storeArt(sku,large=false){
+ const m=STORE_META[sku];
+ if(!m)return '<span class="cp-art cp-art-fallback'+(large?' cp-art-large':'')+'" aria-hidden="true">'+ico('gift')+'</span>';
+ const x=(m.art%5)*25,y=Math.floor(m.art/5)*100/7;
+ return '<span class="cp-art'+(large?' cp-art-large':'')+'" aria-hidden="true"><span class="cp-gift-illustration" style="--gift-x:'+x+'%;--gift-y:'+y+'%"></span></span>';
+}
 function storePopularRows(){
  return '<section class="cp-popular">'+group('Zippy Premium',
  row('crown','Zippy Premium','go:cp-premium','','cp-premium-tile')+
@@ -223,7 +226,7 @@ async function loadStoreData(force=false){
  try{
   let data;
   if(state.demo){
-   data={catalog:Object.keys(STORE_META).map((sku,i)=>({sku,stars_price:[0,0,25,50,100,150][i],sort_order:i,active:true})),balance:0,gifts:[],ledger:[],names:new Map()};
+   data={catalog:Object.entries(STORE_META).map(([sku,m],i)=>({sku,stars_price:m.price,sort_order:i,active:m.price>0})),balance:0,gifts:[],ledger:[],names:new Map()};
   }else{
    const [catalog,wallet,gifts,ledger]=await Promise.all([
     c.from('zippy_store_catalog').select('sku,stars_price,sort_order,active').order('sort_order',{ascending:true}),
@@ -284,18 +287,43 @@ function storeTopupPage(s){
  return '<div class="cp-page cp-topup-page"><section class="cp-topup-intro">'+storeCoin(true)+'<h2>'+h(tr('Выбери количество Zippy Stars'))+'</h2><p>'+h(tr('Используй Zippy Stars для подарков в каталоге.'))+'</p></section>'+
  '<div class="cp-pack-grid">'+STORE_PACKS.map(n=>'<button class="cp-pack '+(s.pack===n?'selected':'')+'" data-act="cp-pack:'+n+'" aria-pressed="'+(s.pack===n)+'"><span>'+storeCoin()+'</span><b>'+h(storeAmount(n))+'</b><small>Zippy Stars</small><i aria-hidden="true">'+(s.pack===n?ico('check'):'')+'</i></button>').join('')+'</div><section class="cp-panel cp-pay-summary"><div><span>'+h(tr('Выбрано'))+'</span><b>'+h(storeAmount(s.pack))+' Zippy Stars</b></div><button class="cp-primary cp-gold-button" data-act="cp-billing:stars">'+h(tr('Продолжить'))+'</button><p class="cp-payment-notice">'+h(tr('Платёжная система пока не подключена. Денежные средства не списываются.'))+'</p></section></div>';
 }
+const STORE_PRICE_FILTERS=[['all','Любая цена'],['under50','До 50 Stars'],['mid','51–100 Stars'],['over100','Больше 100 Stars'],['affordable','По моему балансу']];
+const STORE_SORTS=[['default','По умолчанию'],['low','Сначала дешевле'],['high','Сначала дороже'],['az','По названию (A–Z)']];
+function storeMarketItems(s){
+ if(!s.data)return [];
+ const q=s.marketQuery.trim().toLocaleLowerCase();
+ let items=s.data.catalog.filter(x=>{
+  const m=STORE_META[x.sku],n=Number(x.stars_price);
+  if(!m||!x.active||!Number.isInteger(n)||n<=0)return false;
+  if(s.marketFilter!=='all'&&s.marketFilter!==m.collection)return false;
+  if(s.marketKind!=='all'&&s.marketKind!==m.kind)return false;
+  if(s.marketPrice==='under50'&&n>50||s.marketPrice==='mid'&&(n<=50||n>100)||s.marketPrice==='over100'&&n<=100||s.marketPrice==='affordable'&&n>s.data.balance)return false;
+  return !q||[m.title,storeCollectionName(m.collection),storeGiftType(m),m.kind,STORE_COLLECTION_ALIASES[m.collection]||''].some(v=>v.toLocaleLowerCase().includes(q));
+ });
+ if(s.marketSort==='low')items.sort((a,b)=>a.stars_price-b.stars_price||a.sort_order-b.sort_order);
+ else if(s.marketSort==='high')items.sort((a,b)=>b.stars_price-a.stars_price||a.sort_order-b.sort_order);
+ else if(s.marketSort==='az')items.sort((a,b)=>STORE_META[a.sku].title.localeCompare(STORE_META[b.sku].title,'en'));
+ else items.sort((a,b)=>a.sort_order-b.sort_order);
+ return items;
+}
 function storeMarketGrid(s){
  if(!s.data||s.status==='error')return storeDataStatus(s);
- const q=s.marketQuery.trim().toLocaleLowerCase();let items=s.data.catalog.filter(x=>x.active&&(!q||[tr(STORE_META[x.sku].title),tr(STORE_META[x.sku].description)].some(v=>v.toLocaleLowerCase().includes(q)))&&(s.marketFilter==='all'||s.marketFilter==='free'&&x.stars_price===0||s.marketFilter==='paid'&&x.stars_price>0));
- if(s.marketSort==='low')items=items.slice().sort((a,b)=>a.stars_price-b.stars_price||a.sort_order-b.sort_order);
- if(s.marketSort==='high')items=items.slice().sort((a,b)=>b.stars_price-a.stars_price||a.sort_order-b.sort_order);
- return items.length?'<div class="cp-catalog-grid">'+items.map(x=>'<button class="cp-product" type="button" data-act="cp-item:'+h(x.sku)+'">'+storeArt(x.sku)+'<div class="cp-product-title"><b>'+h(tr(STORE_META[x.sku].title))+'</b>'+storePrice(x.stars_price)+'</div></button>').join('')+'</div>':'<div class="cp-empty">'+ico('search')+'<b>'+h(tr('Ничего не найдено'))+'</b></div>';
+ const items=storeMarketItems(s);
+ return items.length?'<div class="cp-catalog-count" role="status">'+h(tr('Подарки'))+' · '+h(storeAmount(items.length))+'</div><div class="cp-catalog-grid">'+items.map(x=>'<button class="cp-product" type="button" data-act="cp-item:'+h(x.sku)+'">'+storeArt(x.sku)+'<div class="cp-product-title"><b>'+h(STORE_META[x.sku].title)+'</b><small>'+h(storeCollectionName(STORE_META[x.sku].collection))+'</small>'+storePrice(x.stars_price)+'</div></button>').join('')+'</div>':'<div class="cp-empty">'+ico('search')+'<b>'+h(tr('Ничего не найдено'))+'</b><button class="small-button" data-act="cp-reset-filters">'+h(tr('Сбросить фильтры'))+'</button></div>';
 }
+function storeMarketKinds(s){
+ const active=s.data?.catalog||Object.entries(STORE_META).map(([sku,m])=>({sku,active:m.price>0,stars_price:m.price}));
+ const kinds=[...new Set(active.filter(x=>x.active&&x.stars_price>0&&STORE_META[x.sku]&&(s.marketFilter==='all'||STORE_META[x.sku].collection===s.marketFilter)).map(x=>STORE_META[x.sku].kind))];
+ return [['all','Все виды'],...kinds.map(k=>[k,STORE_TYPES[k]])];
+}
+function storeFilterSelect(id,label,options,value){return '<label class="cp-filter-field"><span>'+h(tr(label))+'</span><select id="'+id+'" aria-label="'+h(tr(label))+'">'+options.map(([k,v])=>'<option value="'+h(k)+'" '+(value===k?'selected':'')+'>'+h(tr(v))+'</option>').join('')+'</select></label>'}
 function storeMarketPage(s){
  const sending=state.route==='cp-send';
- return '<div class="cp-page cp-market-page"><section class="cp-market-banner"><span><h2>'+h(tr(sending?'Выбери подарок':'Рынок подарков'))+'</h2><p>'+h(tr(sending?'Выбери подарок, затем укажи получателя.':'Выбери подарок для себя или контакта.'))+'</p></span><button class="cp-market-balance" data-act="go:cp-stars">'+storeCoin()+'<b>'+h(s.data&&s.status!=='error'?storeAmount(s.data.balance):'—')+'</b>'+ico('chevron')+'</button></section>'+
- '<div class="cp-gift-shortcuts"><button class="cp-outline" data-act="go:cp-gifts">'+ico('gift')+h(tr('Мои подарки'))+'</button>'+(sending?'':'<button class="cp-outline" data-act="go:cp-send">'+ico('send')+h(tr('Отправить подарок'))+'</button>')+'</div><label class="search cp-market-search">'+ico('search')+'<input id="cp-market-search" type="search" autocomplete="off" value="'+h(s.marketQuery)+'" placeholder="'+h(tr('Поиск подарков'))+'" aria-label="'+h(tr('Поиск подарков'))+'"></label>'+
- '<div class="cp-market-controls">'+storeTabs([['all','Все'],['free','Бесплатные'],['paid','За Zippy Stars']],s.marketFilter,'cp-market-filter')+'<select id="cp-market-sort" aria-label="'+h(tr('Сортировка'))+'">'+[['default','По умолчанию'],['low','Сначала дешевле'],['high','Сначала дороже']].map(([id,label])=>'<option value="'+id+'" '+(s.marketSort===id?'selected':'')+'>'+h(tr(label))+'</option>').join('')+'</select></div><div id="cp-market-grid">'+storeMarketGrid(s)+'</div></div>';
+ return '<div class="cp-page cp-market-page"><section class="cp-market-banner"><span><h2>'+h(tr(sending?'Выбери подарок':'Рынок подарков'))+'</h2><p>'+h(tr(sending?'Выбери подарок, затем укажи получателя.':'Цифровые подарки за Zippy Stars.'))+'</p></span><button class="cp-market-balance" data-act="go:cp-stars" aria-label="'+h(tr('Звёзды Zippy'))+'">'+storeCoin()+'<b>'+h(s.data&&s.status!=='error'?storeAmount(s.data.balance):'—')+'</b>'+ico('chevron')+'</button></section>'+
+ '<div class="cp-gift-shortcuts"><button class="cp-outline" data-act="go:cp-gifts">'+ico('gift')+h(tr('Мои подарки'))+'</button>'+(sending?'':'<button class="cp-outline" data-act="go:cp-send">'+ico('send')+h(tr('Отправить подарок'))+'</button>')+'</div>'+
+ '<label class="search cp-market-search">'+ico('search')+'<input id="cp-market-search" type="search" autocomplete="off" value="'+h(s.marketQuery)+'" placeholder="'+h(tr('Поиск подарков'))+'" aria-label="'+h(tr('Поиск подарков'))+'"></label>'+
+ '<div class="cp-market-category" role="tablist" aria-label="'+h(tr('Коллекции'))+'">'+STORE_COLLECTIONS.map(([id,label])=>'<button type="button" class="'+(s.marketFilter===id?'active':'')+'" role="tab" aria-selected="'+(s.marketFilter===id)+'" data-act="cp-market-filter:'+id+'">'+h(tr(label))+'</button>').join('')+'</div>'+
+ '<div class="cp-market-filters">'+storeFilterSelect('cp-market-kind','Вид подарка',storeMarketKinds(s),s.marketKind)+storeFilterSelect('cp-market-price','Цена',STORE_PRICE_FILTERS,s.marketPrice)+storeFilterSelect('cp-market-sort','Сортировка',STORE_SORTS,s.marketSort)+'</div><div id="cp-market-grid">'+storeMarketGrid(s)+'</div></div>';
 }
 function storeGiftPerson(id,s){
  if(id===state.user?.id)return tr('Ты');
@@ -306,10 +334,10 @@ function storeGiftPerson(id,s){
 function storeGiftEntries(s){
  if(!s.data||s.status==='error')return storeDataStatus(s);
  const u=state.user?.id,items=s.data.gifts.filter(x=>s.giftFilter==='sent'?x.sender_id===u:x.recipient_id===u);
- return items.length?'<div class="cp-received-grid">'+items.map(x=>'<button type="button" class="cp-product" data-act="cp-gift-view:'+h(x.id)+'">'+storeArt(x.sku)+'<div class="cp-product-title"><b>'+h(tr(STORE_META[x.sku]?.title||'Подарок'))+'</b><small>'+h(storeGiftPerson(s.giftFilter==='sent'?x.recipient_id:x.sender_id,s))+'</small></div></button>').join('')+'</div>':'<div class="cp-empty cp-gift-empty">'+storeArt('thanks',true)+'<b>'+h(tr(s.giftFilter==='sent'?'Нет отправленных подарков':'Подарков пока нет'))+'</b><p>'+h(tr('Выбери что-нибудь в каталоге Zippy.'))+'</p><button class="cp-primary" data-act="go:cp-market">'+h(tr('Открыть рынок'))+'</button></div>';
+ return items.length?'<div class="cp-received-grid">'+items.map(x=>'<button type="button" class="cp-product" data-act="cp-gift-view:'+h(x.id)+'">'+storeArt(x.sku)+'<div class="cp-product-title"><b>'+h(STORE_META[x.sku]?.title||tr('Подарок'))+'</b><small>'+h(storeGiftPerson(s.giftFilter==='sent'?x.recipient_id:x.sender_id,s))+'</small></div></button>').join('')+'</div>':'<div class="cp-empty cp-gift-empty">'+ico('gift')+'<b>'+h(tr(s.giftFilter==='sent'?'Нет отправленных подарков':'Подарков пока нет'))+'</b><button class="cp-primary" data-act="go:cp-market">'+h(tr('Открыть рынок'))+'</button></div>';
 }
 function storeGiftsPage(s){
- return '<div class="cp-page cp-gifts-page"><section class="cp-gift-banner">'+storeArt('spark')+'<div><h2>'+h(tr('Твои подарки'))+'</h2><p>'+h(tr('Подарки сохраняются в аккаунте и доступны на разных устройствах.'))+'</p></div></section>'+storeTabs([['received','Полученные'],['sent','Отправленные']],s.giftFilter,'cp-gift-filter')+'<div id="cp-gift-list">'+storeGiftEntries(s)+'</div></div>';
+ return '<div class="cp-page cp-gifts-page">'+storeTabs([['received','Полученные'],['sent','Отправленные']],s.giftFilter,'cp-gift-filter')+'<div id="cp-gift-list">'+storeGiftEntries(s)+'</div></div>';
 }
 function storePage(r){
  const s=storeSession();
@@ -319,9 +347,13 @@ function storePage(r){
 function bindStorePage(r){
  const s=storeSession();
  if(r==='cp-market'||r==='cp-send'){
-  const input=$('#cp-market-search'),sort=$('#cp-market-sort');
-  if(input)input.oninput=()=>{s.marketQuery=input.value;updateStorePanel('#cp-market-grid',storeMarketGrid(s))};
-  if(sort)sort.onchange=()=>{s.marketSort=['default','low','high'].includes(sort.value)?sort.value:'default';updateStorePanel('#cp-market-grid',storeMarketGrid(s))};
+  const input=$('#cp-market-search'),sort=$('#cp-market-sort'),kind=$('#cp-market-kind'),price=$('#cp-market-price');
+  const refresh=()=>updateStorePanel('#cp-market-grid',storeMarketGrid(s));
+  if(input)input.oninput=()=>{s.marketQuery=input.value;refresh()};
+  if(sort)sort.onchange=()=>{s.marketSort=STORE_SORTS.some(x=>x[0]===sort.value)?sort.value:'default';refresh()};
+  if(kind)kind.onchange=()=>{s.marketKind=storeMarketKinds(s).some(x=>x[0]===kind.value)?kind.value:'all';refresh()};
+  if(price)price.onchange=()=>{s.marketPrice=STORE_PRICE_FILTERS.some(x=>x[0]===price.value)?price.value:'all';refresh()};
+  const category=$('.cp-market-category');if(category&&category.querySelector){const active=category.querySelector('.active');if(active&&active.scrollIntoView)active.scrollIntoView({block:'nearest',inline:'center'});}
  }
  if(r==='cp-stars'||r==='cp-market'||r==='cp-send'||r==='cp-gifts')if(s.status==='idle'||s.status==='ready'&&Date.now()-s.loadedAt>=15000)loadStoreData();
 }
@@ -334,14 +366,14 @@ function storeBilling(kind){
  sheet(tr('Оплата пока недоступна'),'<div class="cp-billing-sheet"><div class="cp-list-icon">'+(kind==='premium'?ico('crown'):storeCoin())+'</div><b>'+h(desc)+'</b><p>'+h(tr('Платёжная система ещё не подключена. Никаких платежей не создано и деньги не списаны.'))+'</p><button class="cp-primary" data-act="close">'+h(tr('Понятно'))+'</button></div>');
 }
 function storeItemSheet(sku){
- const session=storeSession(),item=session.data?.catalog.find(x=>x.sku===sku&&x.active),meta=STORE_META[sku],u=state.user?.id;
+ const session=storeSession(),item=session.data?.catalog.find(x=>x.sku===sku&&x.active&&x.stars_price>0),meta=STORE_META[sku],u=state.user?.id;
  if(!item||!meta||!u||session.status==='error'){toast(tr('Не удалось загрузить данные магазина.'));return}
  if(item.stars_price>session.data.balance){
-  sheet(tr(meta.title),'<div class="cp-item-sheet">'+storeArt(sku,true)+'<h2>'+h(tr(meta.title))+'</h2><p>'+h(tr(meta.description))+'</p>'+storePrice(item.stars_price)+'<p class="cp-payment-notice">'+h(tr('Недостаточно Zippy Stars.'))+'</p><button class="cp-primary cp-gold-button" data-act="go:cp-stars">'+h(tr('Открыть Zippy Stars'))+'</button></div>');return;
+  sheet(meta.title,'<div class="cp-item-sheet">'+storeArt(sku,true)+'<h2>'+h(meta.title)+'</h2><p>'+h(storeCollectionName(meta.collection)+' · '+storeGiftType(meta))+'</p>'+storePrice(item.stars_price)+'<p class="cp-payment-notice">'+h(tr('Недостаточно Zippy Stars.'))+'</p><button class="cp-primary cp-gold-button" data-act="go:cp-stars">'+h(tr('Открыть Zippy Stars'))+'</button></div>');return;
  }
  const contacts=state.contacts.filter(p=>p.id&&p.id!==u);
  const options='<option value="'+h(u)+'">'+h(tr('Себе'))+'</option>'+contacts.map(p=>'<option value="'+h(p.id)+'">'+h(contactDisplayName(p))+(p.username?' (@'+h(p.username)+')':'')+'</option>').join('');
- const dialog=sheet(tr(meta.title),'<div class="cp-item-sheet">'+storeArt(sku,true)+'<h2>'+h(tr(meta.title))+'</h2><p>'+h(tr(meta.description))+'</p>'+storePrice(item.stars_price)+'</div><form id="cp-gift-form"><label class="field-label">'+h(tr('Кому отправить'))+'</label><select name="recipient" required>'+options+'</select><p class="caption">'+h(tr('Другому человеку можно отправить подарок, если вы добавили друг друга в контакты.'))+'</p><label class="field-label">'+h(tr('Сообщение к подарку'))+'</label><textarea name="note" rows="2" maxlength="160" placeholder="'+h(tr('Необязательно'))+'"></textarea><button type="submit" class="cp-primary">'+h(tr(item.stars_price===0?'Отправить бесплатно':'Отправить за Zippy Stars'))+(item.stars_price?' · '+h(storeAmount(item.stars_price)):'')+'</button><div class="error" role="alert"></div></form>');
+ const dialog=sheet(meta.title,'<div class="cp-item-sheet">'+storeArt(sku,true)+'<h2>'+h(meta.title)+'</h2><p>'+h(storeCollectionName(meta.collection)+' · '+storeGiftType(meta))+'</p>'+storePrice(item.stars_price)+'</div><form id="cp-gift-form"><label class="field-label">'+h(tr('Кому отправить'))+'</label><select name="recipient" required>'+options+'</select><p class="caption">'+h(tr('Другому человеку можно отправить подарок, если вы добавили друг друга в контакты.'))+'</p><label class="field-label">'+h(tr('Сообщение к подарку'))+'</label><textarea name="note" rows="2" maxlength="160" placeholder="'+h(tr('Необязательно'))+'"></textarea><button type="submit" class="cp-primary">'+h(tr('Отправить за Zippy Stars'))+' · '+h(storeAmount(item.stars_price))+'</button><div class="error" role="alert"></div></form>');
  const form=dialog.querySelector('#cp-gift-form'),button=form.querySelector('button'),err=form.querySelector('.error');let key='',request='';
  form.onsubmit=async e=>{
   e.preventDefault();if(button.disabled||state.user?.id!==u||cpStore!==session||state.demo)return;
@@ -362,7 +394,7 @@ function storeItemSheet(sku){
 function storeGiftDetails(id){
  const s=storeSession(),gift=s.data?.gifts.find(x=>String(x.id)===id);if(!gift)return;
  const own=gift.recipient_id===state.user?.id;
- sheet(tr(STORE_META[gift.sku]?.title||'Подарок'),'<div class="cp-item-sheet">'+storeArt(gift.sku,true)+'<h2>'+h(tr(STORE_META[gift.sku]?.title||'Подарок'))+'</h2><div>'+h(tr(own?'От кого':'Кому'))+': <b>'+h(storeGiftPerson(own?gift.sender_id:gift.recipient_id,s))+'</b></div><small>'+h(date(gift.created_at))+'</small>'+(gift.note?'<p class="cp-gift-note" dir="auto">'+h(gift.note)+'</p>':'')+storePrice(gift.stars_paid)+'</div>');
+ sheet(STORE_META[gift.sku]?.title||tr('Подарок'),'<div class="cp-item-sheet">'+storeArt(gift.sku,true)+'<h2>'+h(STORE_META[gift.sku]?.title||tr('Подарок'))+'</h2><div>'+h(tr(own?'От кого':'Кому'))+': <b>'+h(storeGiftPerson(own?gift.sender_id:gift.recipient_id,s))+'</b></div><small>'+h(date(gift.created_at))+'</small>'+(gift.note?'<p class="cp-gift-note" dir="auto">'+h(gift.note)+'</p>':'')+storePrice(gift.stars_paid)+'</div>');
 }
 async function handleStoreAction(op,v){
  const s=storeSession();switch(op){
@@ -371,7 +403,8 @@ async function handleStoreAction(op,v){
  case'cp-plan':if(STORE_PLANS.some(p=>p[0]===v)){s.plan=v;renderStorePreservingScroll()}break;
  case'cp-pack':if(STORE_PACKS.includes(Number(v))){s.pack=Number(v);renderStorePreservingScroll()}break;
  case'cp-accent':if(hasStorePremium()&&STORE_ACCENTS.includes(v)){state.local.accent=v;saveLocal();applyTheme();render();toast(tr('Сохранено'))}break;
- case'cp-market-filter':if(['all','free','paid'].includes(v)){s.marketFilter=v;updateStoreTabs(op,v);updateStorePanel('#cp-market-grid',storeMarketGrid(s))}break;
+ case'cp-market-filter':if(STORE_COLLECTIONS.some(x=>x[0]===v)){s.marketFilter=v;s.marketKind='all';renderStorePreservingScroll()}break;
+ case'cp-reset-filters':s.marketFilter='all';s.marketKind='all';s.marketPrice='all';s.marketSort='default';s.marketQuery='';renderStorePreservingScroll();break;
  case'cp-gift-filter':if(['received','sent'].includes(v)){s.giftFilter=v;updateStoreTabs(op,v);updateStorePanel('#cp-gift-list',storeGiftEntries(s))}break;
  case'cp-ledger-filter':if(['all','in','out'].includes(v)){s.ledgerFilter=v;updateStoreTabs(op,v);updateStorePanel('#cp-ledger',storeLedgerHTML(s))}break;
  case'cp-item':storeItemSheet(v);break;
