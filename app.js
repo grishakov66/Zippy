@@ -205,7 +205,7 @@ function storeSession(){
 }
 function resetStoreSession(){cpStore.owner=null;cpStore.data=null;cpStore.status='idle'}
 function storeAmount(n){return new Intl.NumberFormat(activeLocale()).format(Number(n)||0)}
-function storeCoin(large=false){return '<span class="'+(large?'cp-big-coin':'cp-coin')+'" aria-hidden="true"><span class="cp-star-body"></span></span>'}
+function storeCoin(large=false){return '<span class="'+(large?'cp-big-coin':'cp-coin')+'" aria-hidden="true">'+ico('stars')+'</span>'}
 function storePrice(n){return Number(n)===0?'<span class="cp-free">'+h(tr('Бесплатно'))+'</span>':'<span class="cp-price">'+storeCoin()+h(storeAmount(n))+'</span>'}
 function storeArt(sku,large=false){const m=STORE_META[sku];return '<span class="cp-art cp-art-'+h(m?.art||'spark')+(large?' cp-art-large':'')+'" aria-hidden="true"><span class="cp-art-ring"></span><span class="cp-art-icon">'+ico(m?.icon||'gift')+'</span></span>'}
 function storePopularRows(){
@@ -266,7 +266,7 @@ function storePremiumPage(s){
 function storeLedgerHTML(s){
  if(!s.data||s.status==='error')return storeDataStatus(s);
  const entries=s.data.ledger.filter(x=>s.ledgerFilter==='all'||s.ledgerFilter==='in'&&x.amount>0||s.ledgerFilter==='out'&&x.amount<0);
- if(!entries.length)return '<div class="cp-empty">'+ico('history')+'<b>'+h(tr('Операций пока нет'))+'</b><p>'+h(tr('Здесь появятся пополнения и расходы Zippy Stars.'))+'</p></div>';
+ if(!entries.length)return '<div class="cp-empty">'+ico('history')+'<b>'+h(tr('Операций пока нет'))+'</b></div>';
  return '<div class="cp-list">'+entries.map(x=>'<div class="cp-list-row"><span class="cp-list-icon">'+(x.amount<0?ico('gift'):storeCoin())+'</span><div><b>'+h(tr(x.amount<0?'Подарок':'Пополнение'))+'</b><small>'+h(date(x.created_at))+'</small></div><b class="'+(x.amount>0?'cp-positive':'')+'">'+(x.amount>0?'+':'−')+h(storeAmount(Math.abs(x.amount)))+' '+storeCoin()+'</b></div>').join('')+'</div>';
 }
 function storeStarsPage(s){
